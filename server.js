@@ -436,7 +436,7 @@ async function updateLyrics(state, raw) {
 // ---------- live levels (display.meters, off by default) ----------
 // Eversolo firmware 1.6.40 added two read-only answers to the T8's local API: getSpectrumData (20 bands)
 // and getVuData (left and right level). They are only asked for while a HUD page with meters switched on
-// keeps asking /t8/levels, about a dozen times a second, and never in demo mode (nothing fake). On older
+// keeps asking /t8/levels, about thirty times a second, and never in demo mode (nothing fake). On older
 // firmware the T8 has no such answers: after a few tries the bridge stops and looks again in 30 seconds.
 const levels = { want: 0, running: false, s: null, v: null, at: 0, retryAt: 0 };
 async function levelData(pathAndQuery, mustHave) {
@@ -448,11 +448,13 @@ async function levelsLoop() {
   let fails = 0;
   while (Date.now() < levels.want) {
     const t0 = Date.now();
-    const s = await levelData('/ZidooMusicControl/v2/getSpectrumData', 'spectrum');
-    const v = await levelData('/ZidooMusicControl/v2/getVuData', 'leftVoltage');
+    const [s, v] = await Promise.all([
+      levelData('/ZidooMusicControl/v2/getSpectrumData', 'spectrum'),
+      levelData('/ZidooMusicControl/v2/getVuData', 'leftVoltage'),
+    ]);
     if (!s && !v) { if (++fails >= 5) { levels.retryAt = Date.now() + 30000; break; } }
     else { fails = 0; Object.assign(levels, { s, v, at: Date.now() }); }
-    await new Promise(r => setTimeout(r, Math.max(fails ? 300 : 10, 75 - (Date.now() - t0))));
+    await new Promise(r => setTimeout(r, Math.max(fails ? 300 : 5, 33 - (Date.now() - t0))));
   }
   levels.running = false;
 }

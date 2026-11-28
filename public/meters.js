@@ -54,7 +54,7 @@
         m.lastOk = Date.now();
         if (!m.supported) { m.supported = true; show(); }
         take(j);
-        await sleep(55);
+        await sleep(20);
       } else if (j && j.off) {
         // this T8 has no level readings (older firmware) or is not answering: hide, and look again in a while
         m.supported = false; show();
@@ -172,7 +172,7 @@
     const dt = Math.min(100, now - (m.last || now)); m.last = now;
     if (m.style === 'off' || !m.supported) return;
     if (!m.active || Date.now() - m.lastOk > 1500) { m.tgt.fill(0); m.tl = 0; m.tr = 0; } // paused or no fresh reading: fall to rest
-    const up = 1 - Math.exp(-dt / 35), down = 1 - Math.exp(-dt / 150), ndl = 1 - Math.exp(-dt / 120);
+    const up = 1 - Math.exp(-dt / 22), down = 1 - Math.exp(-dt / 120), ndl = 1 - Math.exp(-dt / 85);
     for (let i = 0; i < N; i++) {
       m.cur[i] += (m.tgt[i] - m.cur[i]) * (m.tgt[i] > m.cur[i] ? up : down);
       m.peak[i] = Math.max(m.cur[i], m.peak[i] - dt * 0.00035);

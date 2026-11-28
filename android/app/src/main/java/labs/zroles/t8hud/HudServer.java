@@ -205,7 +205,7 @@ final class HudServer {
                 if (s == null && v == null) {
                     if (++fails >= 5) { levelsRetryAt = System.currentTimeMillis() + 30000; break; }
                 } else { fails = 0; levelsS = s; levelsV = v; levelsAt = System.currentTimeMillis(); }
-                Thread.sleep(Math.max(fails > 0 ? 300 : 10, 75 - (System.currentTimeMillis() - t0)));
+                Thread.sleep(Math.max(fails > 0 ? 300 : 5, 33 - (System.currentTimeMillis() - t0)));
             }
         } catch (InterruptedException ignored) {
         } finally { synchronized (this) { levelsRunning = false; } }
