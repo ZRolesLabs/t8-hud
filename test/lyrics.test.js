@@ -15,6 +15,9 @@ assert.strictEqual(L.fromLrcText('[00:01.00]a\n[00:02.00]b', 't8').kind, 'synced
 assert.strictEqual(L.fromLrcText('just\nwords\nhere', 't8').kind, 'plain');
 assert.strictEqual(L.fromLrcText('[ar:x]\n', 't8'), null);
 assert.strictEqual(L.fromLrcText('', 't8'), null);
+// credit lines behind a stamp that is not a time are not words of the song (seen on an instrumental)
+assert.strictEqual(L.fromLrcText('[100:40:39.00]Artist: Someone\n[100:40:39.10]Album: Travels\n[100:40:39.20]Title: A Song', 'lrclib'), null);
+assert.deepStrictEqual(L.parseLrc('[100:40:39.00]Artist: Someone\n[100:40:39.30]A real line\nAnother').plain, ['A real line', 'Another']);
 
 // the bundled preview lines parse, and are in order
 const demo = L.fromLrcText(fs.readFileSync(path.join(__dirname, '..', 'samples', 'demo-lyrics.lrc'), 'utf8'), 'sample');

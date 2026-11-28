@@ -142,6 +142,11 @@ details.extras[open] > summary { margin-bottom: 14px; }
     </div>
   </section>
   <section>
+    <h2>Live meters</h2>
+    <p class="hint">A strip under the track that moves with the music: a 20-band spectrum and left and right level, read live from the T8. Needs Eversolo firmware 1.6.40 or later; on older firmware the T8 sends no readings and the strip stays hidden. Read-only, and only asked for while music plays. Nothing is simulated, so the preview has no meters. Eversolo does not publish the units, so the meters carry no dB or Hz labels.</p>
+    <label>Meter style<select id="meters"><option value="off">Off</option><option value="tubes">Neon Tubes</option><option value="needles">Lab Needles</option><option value="skyline">Sprawl Skyline</option><option value="tape">Tape Counter</option></select></label>
+  </section>
+  <section>
     <h2>Lyrics</h2>
     <p class="hint">The words of the playing track, under the album name, lit line by line in time with the music. Off by default. A track without lyrics gets one small line that says so.</p>
     <label class="check" style="margin-bottom:12px"><input type="checkbox" id="lyOn"> Show lyrics</label>
@@ -225,6 +230,7 @@ async function load() {
   $('clockOn').checked = st.display.showClock !== false;
   $('ssOn').checked = st.display.screensaverWhenIdle !== false;
   $('flaskOn').checked = st.display.showFlask === true;
+  $('meters').value = ['tubes', 'needles', 'skyline', 'tape'].includes(st.display.meters) ? st.display.meters : 'off';
   $('lyOn').checked = st.display.showLyrics === true;
   $('lyOnline').checked = st.display.lyricsOnline === true;
   // the timing nudge is three buttons, not a number box: a number box swallows the up and down keys of a
@@ -428,7 +434,7 @@ $('find').onclick = async () => {
 };
 
 function formDisplay() {
-  return { palette, font, textSize, eqLabel: $('eqLabel').value.trim(), eqNote: $('eqNote').value.trim(), showEq: $('eqOn').checked, showClock: $('clockOn').checked, screensaverWhenIdle: $('ssOn').checked, showFlask: $('flaskOn').checked, showLyrics: $('lyOn').checked, lyricsOnline: $('lyOnline').checked, lyricsOffsetMs: Number($('lyOffset').value) || 0, customColor: $('custom').value, nightAfterIdleMinutes: Number($('night').value) || 0, showStats: $('stats').checked, showChain: $('chainOn').checked, showDac: $('dacOn').checked, animatePath: $('animOn').checked, beadShape: $('bShape').value, beadColor: $('bColor').value, beadSize: $('bSize').value, beadSpeed: $('bSpeed').value };
+  return { palette, font, textSize, eqLabel: $('eqLabel').value.trim(), eqNote: $('eqNote').value.trim(), showEq: $('eqOn').checked, showClock: $('clockOn').checked, screensaverWhenIdle: $('ssOn').checked, showFlask: $('flaskOn').checked, showLyrics: $('lyOn').checked, lyricsOnline: $('lyOnline').checked, lyricsOffsetMs: Number($('lyOffset').value) || 0, customColor: $('custom').value, nightAfterIdleMinutes: Number($('night').value) || 0, showStats: $('stats').checked, showChain: $('chainOn').checked, showDac: $('dacOn').checked, animatePath: $('animOn').checked, beadShape: $('bShape').value, beadColor: $('bColor').value, beadSize: $('bSize').value, beadSpeed: $('bSpeed').value, meters: $('meters').value };
 }
 // Preview: the HUD with a sample track, drawn with what's on this page right now (saved or not)
 $('previewBtn').onclick = () => {

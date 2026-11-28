@@ -8,6 +8,8 @@
 //                                   with the sample lines from samples/demo-lyrics.lrc
 //   SAMPLE=dlna node test/fake-t8.js   a Windows "Cast to device" DLNA cast; also runs the T8's UPnP renderer on
 //                                   :1848 (description.xml + GetPositionInfo) so the bridge can read the format
+//   LEVELS=1 node test/fake-t8.js   also answers getSpectrumData and getVuData the way firmware 1.6.40 does (test
+//                                   readings that move, for trying the live meters without a T8)
 //   POSITION=200 sets where in the track (seconds) the fake starts playing; TITLE="..." swaps the track title
 const http = require('http'), fs = require('fs'), path = require('path');
 const PORT = Number(process.env.FAKE_PORT || 19529);
@@ -30,6 +32,13 @@ http.createServer((req, res) => {
     res.end(cover);
   } else if (u.pathname === '/ZidooMusicControl/v2/getLyric' && lyric && u.searchParams.get('id') === String(raw.playingMusic.id)) {
     res.end(lyric);
+  } else if (process.env.LEVELS && u.pathname === '/ZidooMusicControl/v2/getSpectrumData') {
+    const t = Date.now() / 1000, k = Math.pow(Math.max(0, Math.sin(t * 6)), 6);
+    const spectrum = Array.from({ length: 20 }, (_, i) => Math.max(0, Math.min(45, Math.round(36 * Math.exp(-i / 13) * (0.6 + 0.4 * Math.sin(t * 2.7 + i * 0.7) * Math.sin(t * 1.1 + i * 1.9)) + (i < 5 ? k * 10 : 0)))));
+    res.end(JSON.stringify({ status: 200, data: { available: true, bandCount: 20, spectrum, isDsp: false, timestamp: Date.now() } }));
+  } else if (process.env.LEVELS && u.pathname === '/ZidooMusicControl/v2/getVuData') {
+    const t = Date.now() / 1000;
+    res.end(JSON.stringify({ status: 200, data: { available: true, leftVoltage: Math.round(75 + 30 * Math.sin(t * 3.3)), rightVoltage: Math.round(72 + 30 * Math.sin(t * 3.3 + 0.6)), isDsp: false, timestamp: Date.now() } }));
   } else res.end('{"status":806,"msg":"The resource does not exist"}');
 }).listen(PORT, () => console.log('fake T8 on', PORT));
 

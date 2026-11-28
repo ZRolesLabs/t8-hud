@@ -178,6 +178,7 @@ function cleanSettings(b) {
     pick('beadColor', ['format', 'hardware', 'white']);
     pick('beadSize', ['medium', 'small', 'large']);
     pick('beadSpeed', ['normal', 'slow', 'fast']);
+    pick('meters', ['off', 'tubes', 'needles', 'skyline', 'tape']);
   }
   return out;
 }
@@ -432,6 +433,38 @@ async function updateLyrics(state, raw) {
   broadcast('lyrics', lyricState);
 }
 
+// ---------- live levels (display.meters, off by default) ----------
+// Eversolo firmware 1.6.40 added two read-only answers to the T8's local API: getSpectrumData (20 bands)
+// and getVuData (left and right level). They are only asked for while a HUD page with meters switched on
+// keeps asking /t8/levels, about a dozen times a second, and never in demo mode (nothing fake). On older
+// firmware the T8 has no such answers: after a few tries the bridge stops and looks again in 30 seconds.
+const levels = { want: 0, running: false, s: null, v: null, at: 0, retryAt: 0 };
+async function levelData(pathAndQuery, mustHave) {
+  try { const d = (await t8Get(pathAndQuery, 1500)).json().data; return d && typeof d === 'object' && mustHave in d ? d : null; } catch { return null; }
+}
+async function levelsLoop() {
+  if (levels.running) return;
+  levels.running = true;
+  let fails = 0;
+  while (Date.now() < levels.want) {
+    const t0 = Date.now();
+    const s = await levelData('/ZidooMusicControl/v2/getSpectrumData', 'spectrum');
+    const v = await levelData('/ZidooMusicControl/v2/getVuData', 'leftVoltage');
+    if (!s && !v) { if (++fails >= 5) { levels.retryAt = Date.now() + 30000; break; } }
+    else { fails = 0; Object.assign(levels, { s, v, at: Date.now() }); }
+    await new Promise(r => setTimeout(r, Math.max(fails ? 300 : 10, 75 - (Date.now() - t0))));
+  }
+  levels.running = false;
+}
+function levelsAnswer() {
+  const now = Date.now();
+  if (DEMO || cfg.display.meters === 'off' || !cfg.display.meters || now < levels.retryAt) return { ok: false, off: true };
+  levels.want = now + 3000;
+  levelsLoop();
+  const ok = now - levels.at < 1500;
+  return { ok, at: levels.at, s: ok ? levels.s : null, v: ok ? levels.v : null };
+}
+
 // ---------- cover art proxy (the T8 sends no CORS headers and no content type) ----------
 // The page asks for /art/<key>; the key maps to an art reference seen in a real getState (a library
 // track id, a path on the T8, or the stream's own cover URL), so the bridge never fetches anything
@@ -530,6 +563,7 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (p === '/api/state') return sendJSON(res, { link, state: current });
+    if (p === '/t8/levels') return sendJSON(res, levelsAnswer());
     // the T8's own answer, untouched: handy for bug reports ("open /api/raw while it plays, send me the text")
     if (p === '/api/raw') return sendJSON(res, lastRaw || {});
     // during a DLNA cast: the T8 renderer's GetPositionInfo answer, untouched (empty otherwise)
