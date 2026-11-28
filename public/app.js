@@ -136,7 +136,8 @@ function render() {
   if (S.flags.sub) chips.push(['Sub output on', 'on']);
   chips.push([S.flags.mqa ? 'MQA' : 'MQA off', '']);
   if (!S.source.streaming || S.flags.replayGain) chips.push([S.flags.replayGain ? 'ReplayGain ' + esc(S.flags.replayGain) : 'No ReplayGain tag', '']); // a file tag: says nothing about streams
-  $('flags').innerHTML = chips.map(([c, k]) => `<span class="chip ${k}">${c}</span>`).join('');
+  const fl = $('flags'), html = chips.map(([c, k]) => `<span class="chip ${k}">${c}</span>`).join('');
+  if (fl.dataset.html !== html) { fl.dataset.html = html; fl.innerHTML = html; fitFlags(); }
 
   renderChain();
   renderDac();
@@ -382,6 +383,22 @@ function frame(now) {
   T8M.frame(now);
   requestAnimationFrame(frame);
 }
+// Keep the chips on one row when they nearly fit: shrink them a little (to 80% at most) before
+// letting one drop to a row by itself. A row that is far too long still wraps at full size.
+function fitFlags() {
+  const fl = $('flags'), chip = fl.firstElementChild;
+  fl.style.removeProperty('--chipk');
+  if (!chip) return;
+  const wraps = () => fl.offsetHeight > chip.offsetHeight * 1.6;
+  if (!wraps()) return;
+  for (let k = 0.96; k >= 0.8; k -= 0.04) {
+    fl.style.setProperty('--chipk', k.toFixed(2));
+    if (!wraps()) return;
+  }
+  fl.style.removeProperty('--chipk');
+}
+addEventListener('resize', fitFlags);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFlags);
 function drawPulse(dt) {
   const cv = $('pulse'), r = cv.getBoundingClientRect();
   if (cv.width !== Math.round(r.width) || cv.height !== Math.round(r.height)) { cv.width = Math.round(r.width); cv.height = Math.round(r.height); chainGeo = null; }
