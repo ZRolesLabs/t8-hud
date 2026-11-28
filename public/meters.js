@@ -190,7 +190,13 @@
 
   window.T8M = {
     STYLES,
-    setStyle(s) { m.style = STYLES.includes(s) ? s : 'off'; cache = {}; show(); if (m.active) poll(); },
+    setStyle(s) {
+      const next = STYLES.includes(s) ? s : 'off';
+      // a new choice starts fresh: the wait after "no readings" must not hold up a style that was just switched on
+      if (next !== m.style) m.retryAt = 0;
+      m.style = next; cache = {}; show();
+      if (m.active) poll();
+    },
     setActive(on) { m.active = !!on; if (m.active && m.style !== 'off') poll(); },
     frame,
   };

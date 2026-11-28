@@ -14,6 +14,7 @@
   };
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  let cfgNow = false; // set after the remote menu changes a setting, so the page picks it up on the next tick
   const getJSON = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
 
   function toState(raw, dlna) {
@@ -100,7 +101,8 @@
       let n = 0, demo = null, demoStart = 0;
       while (!this.closed) {
         try {
-          if (n % 3 === 0) {
+          if (n % 3 === 0 || cfgNow) {
+            cfgNow = false;
             const c = await getJSON('/api/config');
             const sig = JSON.stringify({ ...c, app: undefined });
             if (sig !== this.cfgSig) {
@@ -159,11 +161,11 @@
   }
   async function stepMeters() {
     meterAt = (meterAt + 1) % METERS.length; drawMenu();
-    try { await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ display: { meters: METERS[meterAt][0] } }) }); } catch (e) { /* the menu shows the truth on the next open */ }
+    try { await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ display: { meters: METERS[meterAt][0] } }) }); cfgNow = true; } catch (e) { /* the menu shows the truth on the next open */ }
   }
   async function flipLyrics() {
     lyricsOn = !lyricsOn; drawMenu();
-    try { await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ display: { showLyrics: lyricsOn } }) }); } catch (e) { /* the switch shows the truth on the next open */ }
+    try { await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ display: { showLyrics: lyricsOn } }) }); cfgNow = true; } catch (e) { /* the switch shows the truth on the next open */ }
     readLyricsSwitch();
   }
   const MENU_MS = 8000;
