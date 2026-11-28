@@ -200,8 +200,11 @@ final class HudServer {
         try {
             while (running && System.currentTimeMillis() < levelsWant) {
                 long t0 = System.currentTimeMillis();
+                // both questions at once: each answer takes the T8 about 30 ms
+                java.util.concurrent.Future<String> vf = pool.submit(() -> levelData("/ZidooMusicControl/v2/getVuData", "leftVoltage"));
                 String s = levelData("/ZidooMusicControl/v2/getSpectrumData", "spectrum");
-                String v = levelData("/ZidooMusicControl/v2/getVuData", "leftVoltage");
+                String v;
+                try { v = vf.get(); } catch (java.util.concurrent.ExecutionException e) { v = null; }
                 if (s == null && v == null) {
                     if (++fails >= 5) { levelsRetryAt = System.currentTimeMillis() + 30000; break; }
                 } else { fails = 0; levelsS = s; levelsV = v; levelsAt = System.currentTimeMillis(); }
