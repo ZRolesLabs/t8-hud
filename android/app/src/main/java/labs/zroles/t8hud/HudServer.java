@@ -177,6 +177,60 @@ final class HudServer {
         } catch (Exception ignored) {}
     }
 
+    // ---------------------------------------------------------------- live levels
+    // Eversolo firmware 1.6.40 added two read-only answers to the T8's local API: getSpectrumData (20
+    // bands) and getVuData (left and right level). They are only asked for while the HUD page has meters
+    // switched on and keeps asking /t8/levels. On older firmware the T8 has no such answers: after a few
+    // tries this stops and looks again in 30 seconds. The page draws them (public/meters.js).
+    private volatile long levelsWant = 0, levelsAt = 0, levelsRetryAt = 0;
+    private volatile String levelsS = null, levelsV = null;
+    private boolean levelsRunning = false;
+
+    private synchronized void levelsKick() {
+        levelsWant = System.currentTimeMillis() + 3000;
+        if (levelsRunning || host.isEmpty()) return;
+        levelsRunning = true;
+        Thread t = new Thread(this::levelsLoop, "hud-levels");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private void levelsLoop() {
+        int fails = 0;
+        try {
+            while (running && System.currentTimeMillis() < levelsWant) {
+                long t0 = System.currentTimeMillis();
+                // both questions at once: each answer takes the T8 about 30 ms
+                java.util.concurrent.Future<String> vf = pool.submit(() -> levelData("/ZidooMusicControl/v2/getVuData", "leftVoltage"));
+                String s = levelData("/ZidooMusicControl/v2/getSpectrumData", "spectrum");
+                String v;
+                try { v = vf.get(); } catch (java.util.concurrent.ExecutionException e) { v = null; }
+                if (s == null && v == null) {
+                    if (++fails >= 5) { levelsRetryAt = System.currentTimeMillis() + 30000; break; }
+                } else { fails = 0; levelsS = s; levelsV = v; levelsAt = System.currentTimeMillis(); }
+                Thread.sleep(Math.max(fails > 0 ? 300 : 5, 33 - (System.currentTimeMillis() - t0)));
+            }
+        } catch (InterruptedException ignored) {
+        } finally { synchronized (this) { levelsRunning = false; } }
+    }
+
+    /** The "data" object of one level answer, or null when the T8 has none (older firmware, asleep). */
+    private String levelData(String path, String mustHave) {
+        try {
+            JSONObject d = new JSONObject(new String(t8Get(host, path, 1500), StandardCharsets.UTF_8)).optJSONObject("data");
+            return d != null && d.has(mustHave) ? d.toString() : null;
+        } catch (Exception e) { return null; }
+    }
+
+    private String levelsAnswer() {
+        long now = System.currentTimeMillis();
+        if (!config.metersOn() || now < levelsRetryAt) return "{\"ok\":false,\"off\":true}";
+        levelsKick();
+        boolean ok = now - levelsAt < 1500;
+        String s = levelsS, v = levelsV;
+        return "{\"ok\":" + ok + ",\"at\":" + levelsAt + ",\"s\":" + (ok && s != null ? s : "null") + ",\"v\":" + (ok && v != null ? v : "null") + "}";
+    }
+
     // ---------------------------------------------------------------- DLNA
     // getState has no container or bitrate for a DLNA cast (playType 7). The T8's UPnP renderer does:
     // AVTransport GetPositionInfo returns the DIDL-Lite the sender handed over. The page reads it with
@@ -449,6 +503,7 @@ final class HudServer {
                 j.put("dlna", dlnaSoap == null ? JSONObject.NULL : dlnaSoap);
                 json(out, j); return;
             }
+            case "/t8/levels": send(out, 200, "application/json", levelsAnswer().getBytes(StandardCharsets.UTF_8), "no-store"); return;
             case "/api/raw": send(out, 200, "application/json", (lastRaw == null ? "{}" : lastRaw).getBytes(StandardCharsets.UTF_8), null); return;
             case "/api/dlna": send(out, 200, "text/xml; charset=utf-8", (dlnaSoap == null ? "" : dlnaSoap).getBytes(StandardCharsets.UTF_8), "no-store"); return;
             case "/api/state": json(out, new JSONObject().put("link", link).put("state", JSONObject.NULL)); return;

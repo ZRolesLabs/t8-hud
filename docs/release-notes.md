@@ -1,5 +1,10 @@
 <img src="https://raw.githubusercontent.com/ZRolesLabs/t8-hud/main/docs/brand/zroleslabs-header.png" alt="T8 HUD by ZRolesLabs" width="600">
 
+## 4.0.0
+
+- **Live meters (needs Eversolo firmware 1.6.40 or later).** Everything else works on older firmware as before. Firmware 1.6.40 lets the T8 report a live 20-band spectrum and left and right level, and T8 HUD can now draw them under the cover art. Four styles: **Neon Tubes**, **Lab Needles**, **Sprawl Skyline** and **Tape Counter**. Off by default: pick one under **Live meters** on the setup page, or with the new **Meters** item in the Google TV app's remote menu. The readings come from your T8 over the same read-only local API as everything else, and only while music plays. Nothing is simulated: on older firmware the T8 sends no readings and the strip stays hidden. Eversolo doesn't publish the units or the band frequencies, so the meters carry no dB or Hz labels. At the time of writing 1.6.40 is a public beta (T8: Settings → Update → Receive the beta version). The HUD reads the T8 about 23 times a second and draws every frame.
+- **Lyrics: credit lines are no longer shown as words.** Some online lyric records hold only lines like "Artist: …" and "Album: …" behind an odd time stamp. The HUD showed them as lyrics (spotted on an instrumental). They are now left out.
+
 ## 3.1.0
 
 - **DLNA casts show their container and bitrate.** Cast to the T8 from BubbleUPnP, Symphonium, Windows "Cast to device" or any other DLNA app, and the Container and Bitrate boxes no longer say N/A. The T8's usual status leaves them out for DLNA, so the HUD now also asks the T8's own DLNA renderer what the track arrived as. It's a read-only question to your T8 and nothing else. If the sending app converted the track before sending it, the HUD says so: Windows, for example, sends a FLAC as plain LPCM, and the Container box then reads **LPCM · converted by the DLNA sender**. Thanks to the A8 Gen 2 owner who reported it.

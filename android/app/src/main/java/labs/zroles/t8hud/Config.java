@@ -62,6 +62,7 @@ final class Config {
     int timeoutMs() { return cfg.optInt("timeoutMs", 6000); }
     boolean autoDiscover() { return cfg.optBoolean("autoDiscover", true); }
     boolean showLyrics() { JSONObject d = cfg.optJSONObject("display"); return d != null && d.optBoolean("showLyrics", false); }
+    boolean metersOn() { JSONObject d = cfg.optJSONObject("display"); return d != null && !"off".equals(d.optString("meters", "off")); }
     boolean lyricsOnline() { JSONObject d = cfg.optJSONObject("display"); return d != null && d.optBoolean("lyricsOnline", false); }
 
     private JSONObject readUser() {
@@ -174,6 +175,7 @@ final class Config {
             pick(d, o, "beadColor", "format", "hardware", "white");
             pick(d, o, "beadSize", "medium", "small", "large");
             pick(d, o, "beadSpeed", "normal", "slow", "fast");
+            pick(d, o, "meters", "off", "tubes", "needles", "skyline", "tape");
             out.put("display", o);
         }
         return out;

@@ -63,7 +63,7 @@ The easiest way. The app runs on the TV itself, finds the T8 by itself and polls
 
 ### Using it
 
-- **The HUD is clean.** There are no buttons or hints on screen while music plays. Press any button on the remote and a small menu appears in the corner: **Settings · Lyrics · About · Exit**. Move along it with left and right, press **OK** to pick. **Lyrics** switches the lyrics on or off right there, without leaving the HUD. **About** shows the version, where the project lives and how to get in touch. **Back** closes the menu, and Back on the HUD closes the app. The **Menu** button, if your remote has one, goes straight to Settings.
+- **The HUD is clean.** There are no buttons or hints on screen while music plays. Press any button on the remote and a small menu appears in the corner: **Settings · Lyrics · Meters · About · Exit**. Move along it with left and right, press **OK** to pick. **Lyrics** switches the lyrics on or off right there, without leaving the HUD. **Meters** steps through the live meter styles and off (see **[Live meters](#live-meters)**). **About** shows the version, where the project lives and how to get in touch. **Back** closes the menu, and Back on the HUD closes the app. The **Menu** button, if your remote has one, goes straight to Settings.
 - **Set it up from your phone.** Typing with a remote is slow, so the setup page shows a QR code. Point your phone camera at it and tap the link, and the same setup page opens on your phone. You can also type the address shown next to it, such as `http://192.168.1.20:8080/setup`, into any browser on the same network. Changes you save on the phone show on the TV straight away. The remote works on that page too: the arrows go row by row, and the on-screen keyboard only opens when you press OK on a box.
 
 <p>
@@ -98,7 +98,7 @@ There are no npm packages and no accounts, and the fonts are bundled. Out of the
 
 **N/A is on purpose.** When a box says **N/A · not reported by …**, the T8 simply doesn't send that value for the source. For example, with Spotify Connect the T8 only reports the decoded output (PCM 44.1/16), not whether Spotify sent Ogg or FLAC, or at what bitrate. The HUD won't fill the gap with a guess or with the decoded PCM rate dressed up as a stream bitrate. The line under the boxes still shows the real raw PCM figure.
 
-Tested on firmware v1.6.15 with local files, in-app TIDAL, TIDAL Connect and Spotify Connect. Use one of the untested ones, or a source looks wrong? Open the raw-data page while it plays (`http://<computer-IP>:8080/api/raw`, or the Google TV app's setup address with `/api/raw` on the end) and attach the text to an issue. That's the fastest way to get it confirmed or fixed.
+Tested on firmware v1.6.15 and v1.6.40 with local files, in-app TIDAL, TIDAL Connect and Spotify Connect. Use one of the untested ones, or a source looks wrong? Open the raw-data page while it plays (`http://<computer-IP>:8080/api/raw`, or the Google TV app's setup address with `/api/raw` on the end) and attach the text to an issue. That's the fastest way to get it confirmed or fixed.
 
 ## Quick start
 
@@ -207,6 +207,24 @@ screen goes dark, page freezes), check the README's Troubleshooting
 section first, then ask me to paste the exact output before guessing.
 ```
 
+## Live meters
+
+> **Requires Eversolo firmware 1.6.40 or later.** Everything else in T8 HUD works on older firmware exactly as before; only the meters need 1.6.40. At the time of writing 1.6.40 is a public beta: on the T8, go to Settings → Update and switch on **Receive the beta version**. On older firmware the meters simply stay hidden.
+
+Version 4 gives the HUD meters that move with the music. Eversolo firmware **1.6.40** lets the T8 report a live 20-band spectrum and its left and right level over the local API, and the HUD draws them under the cover art. Meters are **off by default**. Pick a style under **Live meters** on the setup page, or with **Meters** in the Google TV app's remote menu.
+
+- **Neon Tubes:** glowing spectrum bars with peak markers, and left and right level bars underneath.
+- **Lab Needles:** two needle gauges for left and right, with the spectrum between them.
+- **Sprawl Skyline:** the spectrum as a night skyline, lows in the middle, with a sun that swells with the level.
+- **Tape Counter:** an amber video-recorder style readout.
+
+What to know:
+
+- **You need firmware 1.6.40 or later.** At the time of writing that is a public beta: on the T8, Settings → Update → **Receive the beta version**. On older firmware the T8 sends no readings, and the meters stay hidden. Nothing is simulated, ever.
+- **Read-only and local.** The readings come from your T8 over the same local API as everything else, about 23 times a second, and only while music plays and a meter style is switched on. Nothing leaves your network.
+- **No dB or Hz labels.** Eversolo doesn't publish the units or the band frequencies, so the meters show movement, not measurements.
+- Tested on a T8 with local files (including DSD) and in-app TIDAL. Other models on 1.6.40 may well work; tell us if yours does.
+
 ## Lyrics
 
 <img src="docs/lyrics.png" alt="The HUD with lyrics: three lines under the album name, the line being sung lit up" width="800">
@@ -255,6 +273,7 @@ It only changes how the HUD looks. Nothing you do here changes a setting on your
 - **Sources:** friendlier names for the source the T8 reports. For example, `LOCAL` can show as "T8 SSD", or `TIDAL Connect` as "TIDAL". A source appears in the list once the T8 has played from it, and stays there (it's remembered in `config.json`, so restarts and updates don't lose it).
 - **EQ:** the T8 only reports whether its EQ is on or off, and the status chip shows that ("EQ on" / "EQ off"). You can rename the label and add a short note of your own. Untick **Show the EQ chip** to hide it.
 - **Look:** the palette (Cyberpunk, Studio amber, Mono, or **Custom** with a colour you pick), the font for the track title, artist and album (Classic, Modern, Serif or Terminal), the artist and album size (Standard, Large or Extra large), night mode timing, **Show the clock**, and an optional ZRolesLabs flask signature in the bottom corner (off by default).
+- **Live meters:** off, or one of four styles. See **[Live meters](#live-meters)**.
 - **Lyrics:** **Show lyrics**, the separate **Look up missing lyrics on LRCLIB** switch, and a timing nudge. Both switches are off by default. See **[Lyrics](#lyrics)**.
 
 At the bottom of the page:
@@ -366,6 +385,7 @@ launchctl load ~/Library/LaunchAgents/com.t8hud.plist
 - **Downloader says the download failed.** Check the address letter by letter: it's case-sensitive (`ZRolesLabs`). If a release has only just been published, wait a few minutes and try again.
 - **The TV goes to its screensaver or switches itself off (browser version).** This is the TV, not the HUD. The Google TV app keeps the screen awake by itself, so this only applies to the browser version. Smart TVs and TV boxes only stay awake for what they count as video, and a web page isn't video, so the TV's idle timer keeps running while the HUD is up. Turn the timers off on the TV or TV box itself. On Google TV, set Settings → System → Ambient mode → Start ambient mode after → **Never**, and Settings → System → Power & Energy → Energy saver (or "Turn off display") → **Never**. If the browser runs on a stick or box (Chromecast, Fire TV, Apple TV), that box's own sleep timer counts too, and with HDMI-CEC on it can switch the TV off when it sleeps. Menu names differ between models and firmware versions, so on other TVs look for "screensaver", "auto power off", "sleep timer" or "no signal power off". The HUD can't change these for you.
 - **The TV page freezes after days of running.** Some TV browsers get sluggish when left open for days. The HUD page reloads itself once a day while nothing is playing; if it still freezes, close and reopen the browser. For a cleaner full-screen look, use your browser's full-screen or kiosk option (TV Bro has one in its menu).
+- **The meters don't show.** Live meters need Eversolo firmware **1.6.40 or later** on the player (a public beta at the time of writing: Settings → Update → Receive the beta version). Check the firmware version on the T8, that a style is picked under **Live meters**, and that music is actually playing: the meters hide when it's paused. See **[Live meters](#live-meters)**.
 - **The TV shows an old version.** Some TV browsers cache hard. On Google TV: Settings → Apps → TV Bro → Force stop, then Clear data, then reopen. From v0.1.5 on, this shouldn't happen.
 
 ## What the T8 does and doesn't tell us
@@ -374,6 +394,7 @@ From `getState` (firmware v1.6.15): track, artist, album, container, codec, samp
 
 - **The T8's own player** (`playType` 5: local files and in-app TIDAL/Qobuz): the track is in `playingMusic`. Local covers come from `getImage?id=<id>&musicType=0&type=0&target=16` as a 1500 × 1500 JPEG; streamed tracks carry their own `albumArt` link. The T8 labels in-app streaming as `LOCAL`, so the HUD reads the service from the stream's own fields (`streamId`, `streamUrl`).
 - **Connect sources** (`playType` 6, e.g. "Tidal connect", "Spotify connect"; AirPlay, Bluetooth): the live track is in `everSoloPlayInfo.everSoloPlayAudioInfo`, with the cover in `everSoloPlayInfo.icon`. `playingMusic` still holds the last in-app track, so the HUD ignores it.
+- **Live levels** (firmware v1.6.40): `getSpectrumData` returns `spectrum`, 20 whole numbers (we have seen 0 to 45), and `getVuData` returns `leftVoltage` and `rightVoltage` (we have seen up to about 126), each with `available` and a `timestamp`. Both sit beside `getState` under `/ZidooMusicControl/v2/`. The first answer after a pause can say `available: false`. Units and band frequencies aren't documented.
 - **Lyrics:** `getState` carries `hasLyric`, which means lyrics are supported for the current source, not that this track has one. `getLyric?id=<id>&type=<type>&duration=<duration>&number=<track number>` (the values straight from `getState`, as the Eversolo app sends them) returns the lyric file itself as LRC text when the T8 holds one, and the T8's catch-all error (`{"status":805,…}`) when it doesn't. Connect sources have no library id, so the T8 has no lyric for them.
 - **DLNA casts** (`playType` 7, "DLNA"): the track is in `everSoloPlayAudioInfo` like a Connect source, but `getState` only says `PCM` with bitrate 0. The T8's DLNA renderer (UPnP, port 1848 on firmware v1.6.15, found by SSDP otherwise) still holds what the sender handed over: AVTransport `GetPositionInfo` returns the track's DIDL-Lite, whose `<res>` gives the MIME type, bitrate, size and duration. The HUD asks it about every 10 seconds while a DLNA cast plays, uses only the `<res>` the T8 is actually playing, and says so when the sender marked it as converted (`DLNA.ORG_CI=1`).
 - `/api/raw` on the HUD shows the T8's last answer exactly as sent, and `/api/dlna` the DLNA renderer's last answer during a cast.

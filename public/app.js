@@ -76,6 +76,8 @@ function applyPalette() {
 function applyMode() {
   stage.classList.toggle('eng', mode === 'eng');
   stage.classList.toggle('nightmode', mode === 'night' || autoNight());
+  // live meters only ask the T8 for readings while music plays and the HUD is on show
+  T8M.setActive(!!S && S.state === 'playing' && !PREVIEW && !stage.classList.contains('nightmode') && !document.hidden);
 }
 function autoNight() {
   const mins = cfg.display.nightAfterIdleMinutes;
@@ -377,6 +379,7 @@ function frame(now) {
     const playing = S.state === 'playing' && !reduce;
     drawPulse(playing ? dt : 0);
   }
+  T8M.frame(now);
   requestAnimationFrame(frame);
 }
 function drawPulse(dt) {
@@ -434,7 +437,8 @@ function connect() {
     pageBuild = cfg.build;
     setCustom(cfg.display.customColor);
     $('clock').hidden = cfg.display.showClock === false;
-    $('sig').hidden = cfg.display.showFlask !== true; // maker's mark, off unless switched on in /setup
+    $('sig').hidden = cfg.display.showFlask !== true;
+    T8M.setStyle(PREVIEW ? 'off' : cfg.display.meters); // live meters: a real T8's readings only, so never in the preview // maker's mark, off unless switched on in /setup
     // track text: font style and artist/album size, both from the setup page
     stage.dataset.font = ['modern', 'serif', 'terminal'].includes(cfg.display.font) ? cfg.display.font : 'classic';
     stage.dataset.tsize = ['large', 'xlarge'].includes(cfg.display.textSize) ? cfg.display.textSize : 'standard';

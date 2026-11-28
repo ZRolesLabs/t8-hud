@@ -14,6 +14,7 @@
   };
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  let cfgNow = false; // set after the remote menu changes a setting, so the page picks it up on the next tick
   const getJSON = async u => { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
 
   function toState(raw, dlna) {
@@ -100,7 +101,8 @@
       let n = 0, demo = null, demoStart = 0;
       while (!this.closed) {
         try {
-          if (n % 3 === 0) {
+          if (n % 3 === 0 || cfgNow) {
+            cfgNow = false;
             const c = await getJSON('/api/config');
             const sig = JSON.stringify({ ...c, app: undefined });
             if (sig !== this.cfgSig) {
@@ -144,16 +146,26 @@
       }
     }
   }
-  // TV app: the remote menu (Settings · Lyrics · About · Exit) and the About card. MainActivity sends every
+  // TV app: the remote menu (Settings · Lyrics · Meters · About · Exit) and the About card. MainActivity sends every
   // remote key on the HUD to t8Key(); it answers 'settings' or 'exit' when the app must act, else ''.
   const LOGO = '<svg viewBox="-150 -185 300 325" aria-hidden="true"><defs><linearGradient id="abq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e535c8"/><stop offset="1" stop-color="#7b2ff0"/></linearGradient></defs><path d="M-40 -60 V-160 Q-40 -172 -28 -172 H28 Q40 -172 40 -160 V-60 L130 95 Q145 125 110 125 H-110 Q-145 125 -130 95 Z" fill="none" stroke="#c86bff" stroke-width="18" stroke-linejoin="round"/><path d="M-66 -10 Q-50 -34 -33 -10 T0 -10 T33 -10 T66 -10 L118 90 Q126 108 104 108 H-104 Q-126 108 -118 90 Z" fill="url(#abq)"/><text x="0" y="96" text-anchor="middle" font-family="Big Shoulders Display, Arial Narrow, sans-serif" font-weight="800" font-size="170" fill="#f3eefe">Z</text></svg>';
-  const ITEMS = [['settings', 'Settings'], ['lyrics', 'Lyrics'], ['about', 'About'], ['exit', 'Exit']];
+  const ITEMS = [['settings', 'Settings'], ['lyrics', 'Lyrics'], ['meters', 'Meters'], ['about', 'About'], ['exit', 'Exit']];
   // Lyrics on the remote: OK flips them on or off right there (the same switch as "Show lyrics" in setup)
   let lyricsOn = false;
-  async function readLyricsSwitch() { try { lyricsOn = ((await getJSON('/api/config')).display || {}).showLyrics === true; } catch (e) { /* keep the last answer */ } if (menuEl) drawMenu(); }
+  // Meters on the remote: OK steps through the styles (the same choice as "Meter style" in setup)
+  const METERS = [['off', 'off'], ['tubes', 'Neon Tubes'], ['needles', 'Lab Needles'], ['skyline', 'Sprawl Skyline'], ['tape', 'Tape Counter']];
+  let meterAt = 0;
+  async function readLyricsSwitch() {
+    try { const d = (await getJSON('/api/config')).display || {}; lyricsOn = d.showLyrics === true; meterAt = Math.max(0, METERS.findIndex(x => x[0] === d.meters)); } catch (e) { /* keep the last answer */ }
+    if (menuEl) drawMenu();
+  }
+  async function stepMeters() {
+    meterAt = (meterAt + 1) % METERS.length; drawMenu();
+    try { await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ display: { meters: METERS[meterAt][0] } }) }); cfgNow = true; } catch (e) { /* the menu shows the truth on the next open */ }
+  }
   async function flipLyrics() {
     lyricsOn = !lyricsOn; drawMenu();
-    try { await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ display: { showLyrics: lyricsOn } }) }); } catch (e) { /* the switch shows the truth on the next open */ }
+    try { await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ display: { showLyrics: lyricsOn } }) }); cfgNow = true; } catch (e) { /* the switch shows the truth on the next open */ }
     readLyricsSwitch();
   }
   const MENU_MS = 8000;
@@ -185,7 +197,7 @@
   }
 
   function drawMenu() {
-    menuEl.innerHTML = ITEMS.map((it, i) => '<b class="' + (i === sel ? 'sel' : '') + '">' + it[1] + (it[0] === 'lyrics' ? ' <i class="' + (lyricsOn ? 'on' : '') + '">' + (lyricsOn ? 'on' : 'off') + '</i>' : '') + '</b>').join('');
+    menuEl.innerHTML = ITEMS.map((it, i) => '<b class="' + (i === sel ? 'sel' : '') + '">' + it[1] + (it[0] === 'lyrics' ? ' <i class="' + (lyricsOn ? 'on' : '') + '">' + (lyricsOn ? 'on' : 'off') + '</i>' : it[0] === 'meters' ? ' <i class="' + (meterAt ? 'on' : '') + '">' + METERS[meterAt][1] + '</i>' : '') + '</b>').join('');
   }
   function bump() { clearTimeout(menuTimer); menuTimer = setTimeout(hideMenu, MENU_MS); }
   function showMenu() {
@@ -239,6 +251,7 @@
     if (k === 'ok') {
       const act = ITEMS[sel][0];
       if (act === 'lyrics') { flipLyrics(); return ''; } // stays open, so you see it switch
+      if (act === 'meters') { stepMeters(); return ''; }
       hideMenu();
       if (act === 'about') { showAbout(); return ''; }
       return act;
