@@ -1,5 +1,9 @@
 <img src="https://raw.githubusercontent.com/ZRolesLabs/t8-hud/main/docs/brand/zroleslabs-header.png" alt="T8 HUD by ZRolesLabs" width="600">
 
+## 4.0.2
+
+- **The chip row fix from 4.0.1 now works on the TV too.** A Google TV draws the page at half size and won't draw very small text any smaller, so shrinking the chips did nothing there and the last chip still dropped to a row of its own. The row is now scaled as a whole.
+
 ## 4.0.1
 
 - **The chips under the format boxes stay on one row.** When the row of chips (output, volume, EQ, DSP, MQA…) was a touch too wide, the last one dropped to a row of its own. The chips now shrink slightly to fit instead.
