@@ -98,7 +98,7 @@ There are no npm packages and no accounts, and the fonts are bundled. Out of the
 
 **N/A is on purpose.** When a box says **N/A · not reported by …**, the T8 simply doesn't send that value for the source. For example, with Spotify Connect the T8 only reports the decoded output (PCM 44.1/16), not whether Spotify sent Ogg or FLAC, or at what bitrate. The HUD won't fill the gap with a guess or with the decoded PCM rate dressed up as a stream bitrate. The line under the boxes still shows the real raw PCM figure.
 
-Tested on firmware v1.6.15 with local files, in-app TIDAL, TIDAL Connect and Spotify Connect. Use one of the untested ones, or a source looks wrong? Open the raw-data page while it plays (`http://<computer-IP>:8080/api/raw`, or the Google TV app's setup address with `/api/raw` on the end) and attach the text to an issue. That's the fastest way to get it confirmed or fixed.
+Tested on firmware v1.6.15 and v1.6.40 with local files, in-app TIDAL, TIDAL Connect and Spotify Connect. Use one of the untested ones, or a source looks wrong? Open the raw-data page while it plays (`http://<computer-IP>:8080/api/raw`, or the Google TV app's setup address with `/api/raw` on the end) and attach the text to an issue. That's the fastest way to get it confirmed or fixed.
 
 ## Quick start
 
@@ -208,6 +208,8 @@ section first, then ask me to paste the exact output before guessing.
 ```
 
 ## Live meters
+
+> **Requires Eversolo firmware 1.6.40 or later.** Everything else in T8 HUD works on older firmware exactly as before; only the meters need 1.6.40. At the time of writing 1.6.40 is a public beta: on the T8, go to Settings → Update and switch on **Receive the beta version**. On older firmware the meters simply stay hidden.
 
 Version 4 gives the HUD meters that move with the music. Eversolo firmware **1.6.40** lets the T8 report a live 20-band spectrum and its left and right level over the local API, and the HUD draws them under the cover art. Meters are **off by default**. Pick a style under **Live meters** on the setup page, or with **Meters** in the Google TV app's remote menu.
 
@@ -383,6 +385,7 @@ launchctl load ~/Library/LaunchAgents/com.t8hud.plist
 - **Downloader says the download failed.** Check the address letter by letter: it's case-sensitive (`ZRolesLabs`). If a release has only just been published, wait a few minutes and try again.
 - **The TV goes to its screensaver or switches itself off (browser version).** This is the TV, not the HUD. The Google TV app keeps the screen awake by itself, so this only applies to the browser version. Smart TVs and TV boxes only stay awake for what they count as video, and a web page isn't video, so the TV's idle timer keeps running while the HUD is up. Turn the timers off on the TV or TV box itself. On Google TV, set Settings → System → Ambient mode → Start ambient mode after → **Never**, and Settings → System → Power & Energy → Energy saver (or "Turn off display") → **Never**. If the browser runs on a stick or box (Chromecast, Fire TV, Apple TV), that box's own sleep timer counts too, and with HDMI-CEC on it can switch the TV off when it sleeps. Menu names differ between models and firmware versions, so on other TVs look for "screensaver", "auto power off", "sleep timer" or "no signal power off". The HUD can't change these for you.
 - **The TV page freezes after days of running.** Some TV browsers get sluggish when left open for days. The HUD page reloads itself once a day while nothing is playing; if it still freezes, close and reopen the browser. For a cleaner full-screen look, use your browser's full-screen or kiosk option (TV Bro has one in its menu).
+- **The meters don't show.** Live meters need Eversolo firmware **1.6.40 or later** on the player (a public beta at the time of writing: Settings → Update → Receive the beta version). Check the firmware version on the T8, that a style is picked under **Live meters**, and that music is actually playing: the meters hide when it's paused. See **[Live meters](#live-meters)**.
 - **The TV shows an old version.** Some TV browsers cache hard. On Google TV: Settings → Apps → TV Bro → Force stop, then Clear data, then reopen. From v0.1.5 on, this shouldn't happen.
 
 ## What the T8 does and doesn't tell us
