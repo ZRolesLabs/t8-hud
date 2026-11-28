@@ -98,8 +98,8 @@ body.nocursor, body.nocursor * { cursor: none; }
 .badge.hero .v { color: var(--accent); text-shadow: 0 0 1.2cqw rgba(var(--accent-rgb), 0.6); }
 .decoder { font: 400 .9cqw/1.4 var(--f-mono); color: var(--fg-2); border-top: 1px solid var(--rule); padding-top: .8cqw; display: flex; justify-content: space-between; gap: 1cqw; flex-wrap: wrap; }
 .decoder b { color: var(--fg); font-weight: 600; }
-.flags { display: flex; gap: calc(.6cqw * var(--chipk, 1)); flex-wrap: wrap; }
-.chip { font: 600 calc(.72cqw * var(--chipk, 1))/1 var(--f-mono); letter-spacing: .06em; padding: .4cqw calc(.7cqw * var(--chipk, 1)); border-radius: 1cqw; border: 1px solid var(--rule); color: var(--fg-2); white-space: nowrap; }
+.flags { display: flex; gap: .6cqw; flex-wrap: wrap; zoom: var(--chipk, 1); }
+.chip { font: 600 .72cqw/1 var(--f-mono); letter-spacing: .06em; padding: .4cqw .7cqw; border-radius: 1cqw; border: 1px solid var(--rule); color: var(--fg-2); white-space: nowrap; }
 .chip.on { color: var(--ok); border-color: rgba(var(--ok-rgb), 0.5); }
 .chip.warn { color: var(--warn); border-color: rgba(var(--warn-rgb), 0.6); }
 

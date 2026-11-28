@@ -385,11 +385,13 @@ function frame(now) {
 }
 // Keep the chips on one row when they nearly fit: shrink them a little (to 80% at most) before
 // letting one drop to a row by itself. A row that is far too long still wraps at full size.
+// The row is scaled with zoom, not font-size: a TV's WebView is 960 px wide and refuses to draw
+// text under 8 px, so a smaller font-size changed nothing there.
 function fitFlags() {
   const fl = $('flags'), chip = fl.firstElementChild;
   fl.style.removeProperty('--chipk');
   if (!chip) return;
-  const wraps = () => fl.offsetHeight > chip.offsetHeight * 1.6;
+  const wraps = () => fl.lastElementChild.offsetTop > chip.offsetTop + chip.offsetHeight / 2;
   if (!wraps()) return;
   for (let k = 0.96; k >= 0.8; k -= 0.04) {
     fl.style.setProperty('--chipk', k.toFixed(2));
@@ -398,7 +400,9 @@ function fitFlags() {
   fl.style.removeProperty('--chipk');
 }
 addEventListener('resize', fitFlags);
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitFlags);
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitFlags);
+// the row's width settles after the chips are first written, so fit again whenever its box changes
+if (window.ResizeObserver) new ResizeObserver(() => fitFlags()).observe($('flags'));
 function drawPulse(dt) {
   const cv = $('pulse'), r = cv.getBoundingClientRect();
   if (cv.width !== Math.round(r.width) || cv.height !== Math.round(r.height)) { cv.width = Math.round(r.width); cv.height = Math.round(r.height); chainGeo = null; }
