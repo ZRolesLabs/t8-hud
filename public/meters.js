@@ -10,7 +10,7 @@
   const C = { neon: '#c86bff', cyan: '#33e6ff', ice: '#dffbff', magenta: '#e535c8', violet: '#7b2ff0', amber: '#ffa53d', hot: '#ff7a3d', tower: '#0d0818', street: '#07050c' };
   const N = 20;
   const m = {
-    style: 'off', active: false, supported: false, polling: false, lastOk: 0, retryAt: 0, last: 0,
+    style: 'off', feed: false, active: false, supported: false, checked: false, polling: false, lastOk: 0, retryAt: 0, last: 0,
     tgt: new Float32Array(N), cur: new Float32Array(N), peak: new Float32Array(N),
     tl: 0, tr: 0, l: 0, r: 0, nl: 0, nr: 0,
     specMax: 45, vuMax: 130,   // the largest readings seen so far set the top of the scale
@@ -19,6 +19,8 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const clamp = v => Math.max(0, Math.min(1, v));
 
+  // a skin (skins.js) draws the same readings its own way: it asks for them with setFeed, strip or no strip
+  const wanted = () => m.style !== 'off' || m.feed;
   function show() {
     const on = m.style !== 'off' && m.supported;
     $('meters').hidden = !on;
@@ -46,18 +48,18 @@
   async function poll() {
     if (m.polling) return;
     m.polling = true;
-    while (m.active && m.style !== 'off') {
+    while (m.active && wanted()) {
       if (Date.now() < m.retryAt) { await sleep(1000); continue; }
       let j = null;
       try { const r = await fetch('/t8/levels', { cache: 'no-store' }); j = r.ok ? await r.json() : { off: true }; } catch (e) { j = null; }
       if (j && j.ok) {
-        m.lastOk = Date.now();
+        m.lastOk = Date.now(); m.checked = true;
         if (!m.supported) { m.supported = true; show(); }
         take(j);
         await sleep(20);
       } else if (j && j.off) {
         // this T8 has no level readings (older firmware) or is not answering: hide, and look again in a while
-        m.supported = false; show();
+        m.supported = false; m.checked = true; show();
         m.retryAt = Date.now() + 30000;
       } else await sleep(250); // the first answers are on their way
     }
@@ -170,7 +172,7 @@
   // called every animation frame by app.js
   function frame(now) {
     const dt = Math.min(100, now - (m.last || now)); m.last = now;
-    if (m.style === 'off' || !m.supported) return;
+    if (!wanted() || !m.supported) return;
     if (!m.active || Date.now() - m.lastOk > 1500) { m.tgt.fill(0); m.tl = 0; m.tr = 0; } // paused or no fresh reading: fall to rest
     const up = 1 - Math.exp(-dt / 22), down = 1 - Math.exp(-dt / 120), ndl = 1 - Math.exp(-dt / 85);
     for (let i = 0; i < N; i++) {
@@ -179,6 +181,7 @@
     }
     m.l += (m.tl - m.l) * (m.tl > m.l ? up : down); m.r += (m.tr - m.r) * (m.tr > m.r ? up : down);
     m.nl += (m.tl - m.nl) * ndl; m.nr += (m.tr - m.nr) * ndl; // needles swing with a little weight
+    if (m.style === 'off') return; // readings for a skin only: no strip to draw
     const cv = $('meterCv'), box = cv.getBoundingClientRect(), k = Math.min(window.devicePixelRatio || 1, 1.5);
     const W = Math.round(box.width * k), H = Math.round(box.height * k);
     if (!W || !H) return;
@@ -197,7 +200,11 @@
       m.style = next; cache = {}; show();
       if (m.active) poll();
     },
-    setActive(on) { m.active = !!on; if (m.active && m.style !== 'off') poll(); },
+    setActive(on) { m.active = !!on; if (m.active && wanted()) poll(); },
+    // skins.js: keep the readings coming without the strip under the cover
+    setFeed(on) { on = !!on; if (on !== m.feed) { m.feed = on; m.retryAt = 0; if (m.active && wanted()) poll(); } },
+    // the smoothed readings, 0 to 1: 20 bands, their peaks, left and right level, and the weighted needles
+    read() { return { supported: m.supported, checked: m.checked, cur: m.cur, peak: m.peak, l: m.l, r: m.r, nl: m.nl, nr: m.nr }; },
     frame,
   };
 })();

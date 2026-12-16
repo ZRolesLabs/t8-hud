@@ -52,6 +52,7 @@
     "lyricsOnline": false,
     "lyricsOffsetMs": 0,
     "meters": "off",
+    "skin": "standard",
     "customColor": "#ff2bd6"
   }
 }

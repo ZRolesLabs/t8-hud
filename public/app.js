@@ -94,6 +94,7 @@ function render() {
   window.t8Busy = S.state === 'playing' || cfg.display.screensaverWhenIdle === false;
   // cover + telemetry only (the default): give the cover the room the chain and stats would use
   stage.classList.toggle('minimal', !cfg.display.showChain && !cfg.display.showStats && !cfg.display.showDac);
+  T8Skin.render(S, cfg); // a skin (display.skin) draws the same state its own way
   $('idle-s').textContent = S.source.external ? `External input · ${S.source.label || ''}` : (S.device.name || '');
 
   $('devname').textContent = S.device.name || 'Eversolo';
@@ -377,6 +378,7 @@ function frame(now) {
     if (S.format.fileMB && S.duration) $('moved').innerHTML = `<b>≈${(S.format.fileMB * pos / S.duration).toFixed(1)} MB</b> of ${S.format.fileMB.toFixed(1)} MB played`;
     else $('moved').textContent = '';
     lyricsFrame(pos, now);
+    T8Skin.frame(S, pos, cfg);
     const playing = S.state === 'playing' && !reduce;
     drawPulse(playing ? dt : 0);
   }
@@ -459,7 +461,8 @@ function connect() {
     setCustom(cfg.display.customColor);
     $('clock').hidden = cfg.display.showClock === false;
     $('sig').hidden = cfg.display.showFlask !== true;
-    T8M.setStyle(PREVIEW ? 'off' : cfg.display.meters); // live meters: a real T8's readings only, so never in the preview // maker's mark, off unless switched on in /setup
+    T8M.setStyle(PREVIEW ? 'off' : cfg.display.meters); // live meters: a real T8's readings only, so never in the preview
+    T8Skin.use(cfg.display.skin, cfg); // skins: picked on the setup page (Look → Skin); "standard" is this screen
     // track text: font style and artist/album size, both from the setup page
     stage.dataset.font = ['modern', 'serif', 'terminal'].includes(cfg.display.font) ? cfg.display.font : 'classic';
     stage.dataset.tsize = ['large', 'xlarge'].includes(cfg.display.textSize) ? cfg.display.textSize : 'standard';
@@ -500,7 +503,11 @@ setInterval(() => {
 // ---------- clock, night drift, burn-in shift ----------
 function tick() { const d = new Date(); $('clock').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); applyMode(); }
 function drift() { const d = $('drift'); d.style.left = (8 + Math.random() * 55) + '%'; d.style.top = (10 + Math.random() * 65) + '%'; }
-function shift() { $('hud').style.transform = `translate(${(Math.random() * 2 - 1) * 0.25}cqw, ${(Math.random() * 2 - 1) * 0.25}cqw)`; }
+function shift() {
+  const t = `translate(${(Math.random() * 2 - 1) * 0.25}cqw, ${(Math.random() * 2 - 1) * 0.25}cqw)`;
+  $('hud').style.transform = t;
+  if ($('skin')) $('skin').style.transform = t; // a skin moves the same few pixels against burn-in
+}
 
 palKey = 'cyber';
 applyPalette(); applyMode(); tick(); drift();

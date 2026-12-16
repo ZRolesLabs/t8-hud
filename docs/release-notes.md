@@ -1,5 +1,9 @@
 <img src="https://raw.githubusercontent.com/ZRolesLabs/t8-hud/main/docs/brand/zroleslabs-header.png" alt="T8 HUD by ZRolesLabs" width="600">
 
+## 4.1.0
+
+- **Skins.** Four retro player looks for the HUD: **Chrome Classic**, **Gold Deck**, **Neon Classic** and **ZRL Sprawl**. Pick one under **Look → Skin** on the setup page, or with the new **Skin** item in the Google TV app's remote menu. **Standard** stays the default. Every skin draws only real readings: the spectrum, level meters, needles, slider knobs and skyline all move with the T8's own spectrum and left and right level (firmware 1.6.40 or later), and sit at zero on older firmware. There is no volume knob and no EQ: a **FIXED OUT** light shows when the T8's volume is locked, and the slider bank is a level display, not an equaliser. Every skin has its meters built in. Lyrics and the meter strip under the cover belong to the Standard screen, so with a skin on the remote menu leaves **Lyrics** and **Meters** out. On **Gold Deck** the dial is a sample-rate gauge: its needle points at the real rate of the track, from 44.1 kHz to DSD512.
+
 ## 4.0.2
 
 - **The chip row fix from 4.0.1 now works on the TV too.** A Google TV draws the page at half size and won't draw very small text any smaller, so shrinking the chips did nothing there and the last chip still dropped to a row of its own. The row is now scaled as a whole.

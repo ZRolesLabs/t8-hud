@@ -126,6 +126,10 @@ details.extras[open] > summary { margin-bottom: 14px; }
 
   <section>
     <h2>Look</h2>
+    <h3 class="sub" style="margin-top:4px">Skin</h3>
+    <p class="hint">Standard is the screen you know. The other four are retro player looks. Their spectrum, level meters, needles and slider knobs all move with the T8's own readings, so those need Eversolo firmware 1.6.40 or later (see Live meters). Each skin has its own colours and its meters built in, so the colour, font, Live meters and Lyrics settings below are for the Standard screen.</p>
+    <div class="pal" id="skinPick"></div>
+    <h3 class="sub">Colours</h3>
     <div class="pal" id="pal"></div>
     <div id="customRow" class="two" style="margin-top:14px" hidden>
       <label>Custom colour<input type="color" id="custom" value="#ff2bd6" style="height:44px;padding:4px"></label>
@@ -143,6 +147,7 @@ details.extras[open] > summary { margin-bottom: 14px; }
   </section>
   <section>
     <h2>Live meters</h2>
+    <p class="hint" style="margin-bottom:6px">The meter strip for the <b>Standard</b> screen. Skins have their meters built in.</p>
     <p class="hint"><b>Needs Eversolo firmware 1.6.40 or later</b> (a public beta at the time of writing: on the T8, Settings → Update → Receive the beta version). Meters under the cover art that move with the music: a 20-band spectrum and left and right level, read live from the T8. On older firmware the T8 sends no readings and the meters stay hidden. Read-only, and only asked for while music plays. Nothing is simulated, so the preview has no meters. Eversolo does not publish the units, so the meters carry no dB or Hz labels.</p>
     <label>Meter style<select id="meters"><option value="off">Off</option><option value="tubes">Neon Tubes</option><option value="needles">Lab Needles</option><option value="skyline">Sprawl Skyline</option><option value="tape">Tape Counter</option></select></label>
   </section>
@@ -210,6 +215,9 @@ const PAL = { cyber: ['Cyberpunk', '#c86bff'], amber: ['Studio amber', '#f2a541'
 // font styles for the track text (the HUD's style.css has the matching data-font rules)
 const FONTS = { classic: ['Classic', '"Big Shoulders Display", sans-serif', 800], modern: ['Modern', 'Outfit, sans-serif', 700], serif: ['Serif', '"Playfair Display", serif', 700], terminal: ['Terminal', '"JetBrains Mono", monospace', 600] };
 const SIZES = { standard: 'Standard', large: 'Large', xlarge: 'Extra large' };
+// skins (the HUD's skins.js draws them): name and a swatch of each one's main colours
+const SKINS = { standard: ['Standard', 'linear-gradient(135deg,#0c0714,#c86bff)'], chrome: ['Chrome Classic', 'linear-gradient(135deg,#f4f7fb,#7d889a 50%,#050806 51%,#7dff8f)'], gold: ['Gold Deck', 'linear-gradient(135deg,#ecd8a8,#b08e55 50%,#0b0f0c 51%,#9fe6b0)'], neon: ['Neon Classic', 'linear-gradient(135deg,#1a1424,#c86bff 50%,#0a0712 51%,#33e6ff)'], sprawl: ['ZRL Sprawl', 'linear-gradient(135deg,#241238,#e535c8 50%,#07050c 51%,#ffa53d)'] };
+let skin = 'standard';
 let st = null, palette = 'cyber', font = 'classic', textSize = 'standard', sources = {};
 
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -256,6 +264,7 @@ async function load() {
   $('animOn').onchange = beadsUi; beadsUi();
   palette = st.display.palette || 'cyber';
   font = st.display.font in FONTS ? st.display.font : 'classic';
+  skin = st.display.skin in SKINS ? st.display.skin : 'standard';
   textSize = st.display.textSize in SIZES ? st.display.textSize : 'standard';
   sources = { ...(st.sources || {}) };
   for (const k of st.seenSources || []) if (!sources[k]) sources[k] = { name: '', note: '' };
@@ -265,7 +274,7 @@ async function load() {
   $('dacTitle').value = (st.dacWindow && st.dacWindow.title) || '';
   $('dac').innerHTML = '';
   for (const i of (st.dacWindow && st.dacWindow.items) || []) addDac(i.label, i.value);
-  renderSources(); renderPal(); renderType(); status(); preview();
+  renderSources(); renderSkins(); renderPal(); renderType(); status(); preview();
 }
 
 function status() {
@@ -356,6 +365,17 @@ function renderPal() {
   $('customRow').hidden = palette !== 'custom';
 }
 
+function renderSkins() {
+  $('skinPick').innerHTML = '';
+  for (const [k, [name, sw]] of Object.entries(SKINS)) {
+    const b = document.createElement('button');
+    b.setAttribute('aria-pressed', k === skin);
+    b.innerHTML = `<span style="display:inline-block;width:18px;height:18px;border-radius:4px;margin-right:8px;vertical-align:-4px;background:${sw}"></span>${esc(name)}`;
+    b.onclick = () => { skin = k; renderSkins(); };
+    $('skinPick').appendChild(b);
+  }
+}
+
 function renderType() {
   $('fontPick').innerHTML = '';
   for (const [k, [name, fam, w]] of Object.entries(FONTS)) {
@@ -434,12 +454,12 @@ $('find').onclick = async () => {
 };
 
 function formDisplay() {
-  return { palette, font, textSize, eqLabel: $('eqLabel').value.trim(), eqNote: $('eqNote').value.trim(), showEq: $('eqOn').checked, showClock: $('clockOn').checked, screensaverWhenIdle: $('ssOn').checked, showFlask: $('flaskOn').checked, showLyrics: $('lyOn').checked, lyricsOnline: $('lyOnline').checked, lyricsOffsetMs: Number($('lyOffset').value) || 0, customColor: $('custom').value, nightAfterIdleMinutes: Number($('night').value) || 0, showStats: $('stats').checked, showChain: $('chainOn').checked, showDac: $('dacOn').checked, animatePath: $('animOn').checked, beadShape: $('bShape').value, beadColor: $('bColor').value, beadSize: $('bSize').value, beadSpeed: $('bSpeed').value, meters: $('meters').value };
+  return { skin, palette, font, textSize, eqLabel: $('eqLabel').value.trim(), eqNote: $('eqNote').value.trim(), showEq: $('eqOn').checked, showClock: $('clockOn').checked, screensaverWhenIdle: $('ssOn').checked, showFlask: $('flaskOn').checked, showLyrics: $('lyOn').checked, lyricsOnline: $('lyOnline').checked, lyricsOffsetMs: Number($('lyOffset').value) || 0, customColor: $('custom').value, nightAfterIdleMinutes: Number($('night').value) || 0, showStats: $('stats').checked, showChain: $('chainOn').checked, showDac: $('dacOn').checked, animatePath: $('animOn').checked, beadShape: $('bShape').value, beadColor: $('bColor').value, beadSize: $('bSize').value, beadSpeed: $('bSpeed').value, meters: $('meters').value };
 }
 // Preview: the HUD with a sample track, drawn with what's on this page right now (saved or not)
 $('previewBtn').onclick = () => {
   const d = formDisplay();
-  const pick = { palette: d.palette, font: d.font, textSize: d.textSize, customColor: d.customColor, showClock: d.showClock, showFlask: d.showFlask, showLyrics: d.showLyrics, lyricsOffsetMs: d.lyricsOffsetMs, showEq: d.showEq, eqLabel: d.eqLabel, eqNote: d.eqNote };
+  const pick = { skin: d.skin, palette: d.palette, font: d.font, textSize: d.textSize, customColor: d.customColor, showClock: d.showClock, showFlask: d.showFlask, showLyrics: d.showLyrics, lyricsOffsetMs: d.lyricsOffsetMs, showEq: d.showEq, eqLabel: d.eqLabel, eqNote: d.eqNote };
   window.open('/?preview=' + encodeURIComponent(JSON.stringify(pick)), 't8hud-preview');
 };
 $('liveBtn').onclick = () => { if (!$('liveBtn').disabled) window.open('/', 't8hud-live'); };
