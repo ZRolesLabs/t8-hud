@@ -179,6 +179,7 @@ function cleanSettings(b) {
     pick('beadSize', ['medium', 'small', 'large']);
     pick('beadSpeed', ['normal', 'slow', 'fast']);
     pick('meters', ['off', 'tubes', 'needles', 'skyline', 'tape']);
+    pick('skin', ['standard', 'chrome', 'gold', 'neon', 'sprawl']);
   }
   return out;
 }
@@ -460,7 +461,9 @@ async function levelsLoop() {
 }
 function levelsAnswer() {
   const now = Date.now();
-  if (DEMO || cfg.display.meters === 'off' || !cfg.display.meters || now < levels.retryAt) return { ok: false, off: true };
+  // asked for when the meter strip is on, or when a skin is picked (every skin draws the spectrum and levels)
+  const wanted = (cfg.display.meters && cfg.display.meters !== 'off') || (cfg.display.skin && cfg.display.skin !== 'standard');
+  if (DEMO || !wanted || now < levels.retryAt) return { ok: false, off: true };
   levels.want = now + 3000;
   levelsLoop();
   const ok = now - levels.at < 1500;

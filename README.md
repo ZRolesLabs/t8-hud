@@ -63,7 +63,7 @@ The easiest way. The app runs on the TV itself, finds the T8 by itself and polls
 
 ### Using it
 
-- **The HUD is clean.** There are no buttons or hints on screen while music plays. Press any button on the remote and a small menu appears in the corner: **Settings · Lyrics · Meters · About · Exit**. Move along it with left and right, press **OK** to pick. **Lyrics** switches the lyrics on or off right there, without leaving the HUD. **Meters** steps through the live meter styles and off (see **[Live meters](#live-meters)**). **About** shows the version, where the project lives and how to get in touch. **Back** closes the menu, and Back on the HUD closes the app. The **Menu** button, if your remote has one, goes straight to Settings.
+- **The HUD is clean.** There are no buttons or hints on screen while music plays. Press any button on the remote and a small menu appears in the corner: **Settings · Skin · Lyrics · Meters · About · Exit**. Move along it with left and right, press **OK** to pick. **Skin** steps through the skins (see **[Skins](#skins)**). **Lyrics** and **Meters** are there on the Standard screen; a skin has its own meters built in and no lyrics, so with a skin on the menu leaves those two out. **Lyrics** switches the lyrics on or off right there, without leaving the HUD. **Meters** steps through the live meter styles and off (see **[Live meters](#live-meters)**). **About** shows the version, where the project lives and how to get in touch. **Back** closes the menu, and Back on the HUD closes the app. The **Menu** button, if your remote has one, goes straight to Settings.
 - **Set it up from your phone.** Typing with a remote is slow, so the setup page shows a QR code. Point your phone camera at it and tap the link, and the same setup page opens on your phone. You can also type the address shown next to it, such as `http://192.168.1.20:8080/setup`, into any browser on the same network. Changes you save on the phone show on the TV straight away. The remote works on that page too: the arrows go row by row, and the on-screen keyboard only opens when you press OK on a box.
 
 <p>
@@ -225,6 +225,26 @@ What to know:
 - **No dB or Hz labels.** Eversolo doesn't publish the units or the band frequencies, so the meters show movement, not measurements.
 - Tested on a T8 with local files (including DSD) and in-app TIDAL. Other models on 1.6.40 may well work; tell us if yours does.
 
+## Skins
+
+Version 4.1 adds four retro player skins. Each one replaces the standard screen with a different look, drawn from the same real readings. Pick one under **Look → Skin** on the setup page, or with **Skin** in the Google TV app's remote menu. **Standard** (the screen above) stays the default.
+
+- **Chrome Classic:** a chrome player window with a green LCD: big time digits, format boxes, a segmented spectrum with peak caps, a seek bar, PLAY / PAUSE / IDLE lamps, EQ, DSP, MQA and RG lights, a level bank and the album notes.
+- **Gold Deck:** a brushed gold faceplate with a sample-rate dial whose needle points at the real rate of the track (44.1 kHz to 384 kHz, then DSD64 to DSD512), a small screen with the spectrum, two needle VU meters, and rows of input, output and status lights.
+- **Neon Classic:** the classic window in ZRolesLabs neon.
+- **ZRL Sprawl:** a neon title, a format readout, left and right level tubes, and the spectrum as a skyline of 20 towers in the rain.
+
+<img src="docs/skins/chrome.png" alt="Chrome Classic skin" width="400"> <img src="docs/skins/gold.png" alt="Gold Deck skin" width="400">
+<img src="docs/skins/neon.png" alt="Neon Classic skin" width="400"> <img src="docs/skins/sprawl.png" alt="ZRL Sprawl skin" width="400">
+
+What to know:
+
+- **Still nothing fake.** The spectrum, the level meters, the needles, the slider knobs and the skyline all move with the T8's own 20-band spectrum and left and right level, so they need **firmware 1.6.40 or later** (see **[Live meters](#live-meters)**). On older firmware they sit at zero and say why. The screenshots show one still frame of real-style readings.
+- **No volume knob, no EQ.** The T8 sends no EQ settings, and most people run it at a fixed level, so no skin pretends otherwise. A **FIXED OUT** light shows when the T8's volume is locked; otherwise the skin shows the volume the T8 reports. The slider bank is a level display that rides the spectrum, not an equaliser.
+- **Meters are built in, lyrics stay on Standard.** Every skin has its own meters, always on whenever the T8 sends readings, so there is nothing to switch. The **Live meters** style (the strip under the cover) and lyrics belong to the Standard screen. With a skin on, the remote menu leaves **Lyrics** and **Meters** out; pick Standard and they come back.
+- **Each skin has its own colours.** The palette, font and text size settings only change the Standard screen.
+- With a skin picked, the HUD asks the T8 for its readings while music plays, even with the meter strip set to off.
+
 ## Lyrics
 
 <img src="docs/lyrics.png" alt="The HUD with lyrics: three lines under the album name, the line being sung lit up" width="800">
@@ -272,7 +292,7 @@ It only changes how the HUD looks. Nothing you do here changes a setting on your
 - **Your T8:** its address, and a **Find my T8** button that scans your network.
 - **Sources:** friendlier names for the source the T8 reports. For example, `LOCAL` can show as "T8 SSD", or `TIDAL Connect` as "TIDAL". A source appears in the list once the T8 has played from it, and stays there (it's remembered in `config.json`, so restarts and updates don't lose it).
 - **EQ:** the T8 only reports whether its EQ is on or off, and the status chip shows that ("EQ on" / "EQ off"). You can rename the label and add a short note of your own. Untick **Show the EQ chip** to hide it.
-- **Look:** the palette (Cyberpunk, Studio amber, Mono, or **Custom** with a colour you pick), the font for the track title, artist and album (Classic, Modern, Serif or Terminal), the artist and album size (Standard, Large or Extra large), night mode timing, **Show the clock**, and an optional ZRolesLabs flask signature in the bottom corner (off by default).
+- **Look:** the **skin** (Standard, Chrome Classic, Gold Deck, Neon Classic or ZRL Sprawl, see **[Skins](#skins)**), the palette (Cyberpunk, Studio amber, Mono, or **Custom** with a colour you pick), the font for the track title, artist and album (Classic, Modern, Serif or Terminal), the artist and album size (Standard, Large or Extra large), night mode timing, **Show the clock**, and an optional ZRolesLabs flask signature in the bottom corner (off by default).
 - **Live meters:** off, or one of four styles. See **[Live meters](#live-meters)**.
 - **Lyrics:** **Show lyrics**, the separate **Look up missing lyrics on LRCLIB** switch, and a timing nudge. Both switches are off by default. See **[Lyrics](#lyrics)**.
 

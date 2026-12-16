@@ -62,7 +62,8 @@ final class Config {
     int timeoutMs() { return cfg.optInt("timeoutMs", 6000); }
     boolean autoDiscover() { return cfg.optBoolean("autoDiscover", true); }
     boolean showLyrics() { JSONObject d = cfg.optJSONObject("display"); return d != null && d.optBoolean("showLyrics", false); }
-    boolean metersOn() { JSONObject d = cfg.optJSONObject("display"); return d != null && !"off".equals(d.optString("meters", "off")); }
+    /** Live levels are asked for when the meter strip is on, or when a skin is picked (every skin draws them). */
+    boolean metersOn() { JSONObject d = cfg.optJSONObject("display"); return d != null && (!"off".equals(d.optString("meters", "off")) || !"standard".equals(d.optString("skin", "standard"))); }
     boolean lyricsOnline() { JSONObject d = cfg.optJSONObject("display"); return d != null && d.optBoolean("lyricsOnline", false); }
 
     private JSONObject readUser() {
@@ -176,6 +177,7 @@ final class Config {
             pick(d, o, "beadSize", "medium", "small", "large");
             pick(d, o, "beadSpeed", "normal", "slow", "fast");
             pick(d, o, "meters", "off", "tubes", "needles", "skyline", "tape");
+            pick(d, o, "skin", "standard", "chrome", "gold", "neon", "sprawl");
             out.put("display", o);
         }
         return out;
