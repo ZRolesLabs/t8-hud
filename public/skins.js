@@ -7,9 +7,12 @@
 // at zero and say why. The T8 sends no EQ settings and no volume when its output is fixed, so no skin has a
 // volume knob or an EQ: a FIXED OUT lamp says the output is fixed, and the sliders are a level bank, not an EQ.
 // Each skin is laid out on a 1280 x 720 board and scaled to the screen as a whole.
+// Christmas (4.25.12) is one skin with four tree styles (display.xmasTree): its tree lights, branches, baubles,
+// star and snow ride the same T8 readings, and its round purple bauble carries the ZRL flask (Chris's call:
+// the one place the flask sits on a viewing screen).
 (function () {
   const N = 20, BW = 1280, BH = 720;
-  const SKINS = { chrome: 'Chrome Classic', gold: 'Gold Deck', neon: 'Neon Classic', sprawl: 'ZRL Sprawl' };
+  const SKINS = { xmas: 'Christmas', chrome: 'Chrome Classic', gold: 'Gold Deck', neon: 'Neon Classic', sprawl: 'ZRL Sprawl' };
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const mmss = ms => { const s = Math.max(0, Math.floor((ms || 0) / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
@@ -171,10 +174,210 @@
 </div>`;
   }
 
-  const BUILD = { chrome: () => classic('chrome'), neon: () => classic('neon'), gold, sprawl };
+  // ---------- Christmas: one skin, four tree styles ----------
+  const XTREES = { neon: 'Neon Pine', spec: 'Spectrum Tree', fire: 'Fireside', globe: 'Snow Globe' };
+  const XCAP = { neon: "20 LIGHTS = THE T8'S 20 SPECTRUM BANDS · STAR = PEAK LEVEL", spec: "TREE = THE T8'S 20 BANDS · BASS AT THE BOTTOM", fire: 'BAUBLES GLOW WITH THE SPECTRUM', globe: 'LIGHTS = SPECTRUM · SNOW SWIRLS WITH THE LEVEL' };
+  const starPath = (R, r) => rep(5, i => { const a1 = -Math.PI / 2 + i * 2 * Math.PI / 5, a2 = a1 + Math.PI / 5; return `${i ? 'L' : 'M'}${(Math.cos(a1) * R).toFixed(1)} ${(Math.sin(a1) * R).toFixed(1)} L${(Math.cos(a2) * r).toFixed(1)} ${(Math.sin(a2) * r).toFixed(1)}`; }) + 'Z';
+  // the lights that move are soft gradients, not blur filters, so a TV can redraw them every frame
+  const HALOS = ['#33e6ff', '#e535c8', '#ffa53d', '#c86bff', '#ffd25a', '#ff5a6a', '#5ad2ff', '#e0283a', '#f1c24a', '#f4efe0', '#ffe27a', '#ffd27a'];
+  const halo = c => `url(#skXh${c.slice(1)})`;
+  const XDEFS = `<defs>
+<linearGradient id="skXliq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e535c8"/><stop offset="1" stop-color="#7b2ff0"/></linearGradient>
+<filter id="skXgl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="skXgl2" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="skXsoft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="14"/></filter>
+<radialGradient id="skXorb" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#9b5cff"/><stop offset=".45" stop-color="#5a1fa8"/><stop offset="1" stop-color="#1c0838"/></radialGradient>
+<radialGradient id="skXshine" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="skXcap" x1="0" x2="1"><stop offset="0" stop-color="#8a6a2a"/><stop offset=".5" stop-color="#f3d27a"/><stop offset="1" stop-color="#7a5a20"/></linearGradient>
+${HALOS.map(c => `<radialGradient id="skXh${c.slice(1)}"><stop offset="0" stop-color="${c}"/><stop offset=".35" stop-color="${c}" stop-opacity=".85"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}
+</defs>`;
+  // the round purple bauble with the ZRL flask (the style guide's flask, drawn at bauble size)
+  function flaskOrn(x, y, r, hook) {
+    const k = (r * 1.24 / 330).toFixed(4);
+    return `<g><line x1="${x}" y1="${y - r - hook}" x2="${x}" y2="${y - r - 6}" stroke="#d8c08a" stroke-width="1.5"/>
+<circle cx="${x}" cy="${y}" r="${r * 1.25}" fill="#c86bff" opacity=".35" filter="url(#skXsoft)"/>
+<circle cx="${x}" cy="${y}" r="${r}" fill="url(#skXorb)" stroke="#c86bff" stroke-width="2" stroke-opacity=".8"/>
+<rect x="${x - r * 0.22}" y="${y - r - 8}" width="${r * 0.44}" height="10" rx="2" fill="url(#skXcap)"/>
+<g transform="translate(${x} ${y}) scale(${k}) translate(0 25)" filter="url(#skXgl)"><path d="M-40 -60 V-160 Q-40 -172 -28 -172 H28 Q40 -172 40 -160 V-60 L130 95 Q145 125 110 125 H-110 Q-145 125 -130 95 Z" fill="none" stroke="#c86bff" stroke-width="18" stroke-linejoin="round"/><path d="M-66 -10 Q-50 -34 -33 -10 T0 -10 T33 -10 T66 -10 L118 90 Q126 108 104 108 H-104 Q-126 108 -118 90 Z" fill="url(#skXliq)"/><text x="0" y="96" text-anchor="middle" font-family="Big Shoulders Display" font-weight="800" font-size="170" fill="#f3eefe">Z</text><circle cx="-66" cy="50" r="10" fill="#fff" opacity=".7"/><circle cx="70" cy="74" r="7" fill="#fff" opacity=".7"/></g>
+<ellipse cx="${x - r * 0.38}" cy="${y - r * 0.45}" rx="${r * 0.28}" ry="${r * 0.16}" fill="url(#skXshine)" transform="rotate(-30 ${x - r * 0.38} ${y - r * 0.45})"/></g>`;
+  }
+  // a light that rides one spectrum band: frame() sets its size and brightness
+  const xLight = (x, y, c, band, R = 12) => `<g class="sk-xl" data-xl="${band}" style="transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R * 1.8}" fill="${halo(c)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(R * 0.45).toFixed(1)}" fill="#fff" opacity=".8"/></g>`;
+  // the star on top: its glow follows the peak level
+  const xStar = (x, y, R, fill, stroke, glow) => `<g transform="translate(${x} ${y})"><circle class="sk-xstar" data-xstar r="${R * 2.4}" fill="${halo(glow)}"/><path d="${starPath(R, R * 0.42)}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="3" filter="url(#skXgl2)"` : ''}/></g>`;
+  function xSnow(n, x0, y0, w, h, op, s0) {
+    let seed = s0; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    return rep(n, () => `<circle cx="${(x0 + rnd() * w).toFixed(0)}" cy="${(y0 + rnd() * h).toFixed(0)}" r="${(rnd() * 2 + 0.6).toFixed(1)}" fill="#fff" opacity="${(rnd() * op + 0.15).toFixed(2)}"/>`);
+  }
+  const xLamps = t => `${lamp('play', 'PLAY', t)}${lamp('pause', 'PAUSE', t)}${lamp('idle', 'IDLE', t)}<div class="sk-lamp" data-lamp="out" style="--on:${t.btntext};--off:${t.btnoff};--lon:${t.lampon};--loff:${t.lampoff};background:${t.btn};box-shadow:${t.btnsh}"><span></span><em data-f="out"></em></div>`;
+  const xHead = (sub, c, c2) => `<div class="sk-xhead" style="color:${c}"><span>T8 HUD · ${XTREES[sub].toUpperCase()}</span><span class="sk-where" style="color:${c2}"><span data-f="where"></span><span class="sk-clock" data-f="clock"></span></span></div>`;
+  const XT = {
+    neon: { btn: '#0f0a1a', btnsh: 'inset 0 0 0 1px #2a1c40', btntext: '#33e6ff', btnoff: '#4a3a66', lampon: '#33e6ff', lampoff: '#2a1c40' },
+    spec: { btn: '#11161a', btnsh: 'inset 0 0 0 1px #2a313a', btntext: '#5aff8a', btnoff: '#4a5560', lampon: '#5aff8a', lampoff: '#2a313a' },
+    fire: { btn: '#3a0810', btnsh: 'inset 0 0 0 1px #7a5a20', btntext: '#ffd27a', btnoff: '#a07050', lampon: '#ffd27a', lampoff: '#5a2a20' },
+    globe: { btn: '#0c1230', btnsh: 'inset 0 0 0 1px #26306a', btntext: '#5ad2ff', btnoff: '#4a5488', lampon: '#5ad2ff', lampoff: '#26306a' },
+  };
+
+  function xNeon() {
+    const ax = 300, ay = 130, by = 575, hw = 230, at = t => ({ y: ay + (by - ay) * t, h: hw * t });
+    const cols = ['#33e6ff', '#e535c8', '#ffa53d', '#c86bff'];
+    let gar = '', lights = '', k = 0;
+    for (let s = 0; s < 5; s++) {
+      const t0 = 0.18 + s * 0.165, t1 = t0 + 0.12, A = at(t0), B = at(t1), left = s % 2 === 0;
+      const x0 = ax + (left ? -A.h : A.h) * 0.95, x1 = ax + (left ? B.h : -B.h) * 0.95, y0 = A.y, y1 = B.y, cx = (x0 + x1) / 2, cy = Math.max(y0, y1) + 28;
+      gar += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="#33e6ff" stroke-width="2.4" opacity=".55" filter="url(#skXgl)"/>`;
+      for (let j = 0; j < 4; j++, k++) {
+        const u = (j + 0.5) / 4, px = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1, py = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy + u * u * y1;
+        lights += xLight(px, py, cols[k % 4], N - 1 - k); // treble at the top, bass at the bottom
+      }
+    }
+    const boughs = rep(3, i => { const A = at(0.33 + i * 0.22); return `<path d="M${(ax - A.h * 0.98).toFixed(1)} ${A.y.toFixed(1)} L${(ax - A.h * 0.6).toFixed(1)} ${(A.y - 26).toFixed(1)} M${(ax + A.h * 0.98).toFixed(1)} ${A.y.toFixed(1)} L${(ax + A.h * 0.6).toFixed(1)} ${(A.y - 26).toFixed(1)}" stroke="#34e08a" stroke-width="4" opacity=".7" filter="url(#skXgl)"/>`; });
+    return `<div class="sk-board sk-xmas sk-xneon">
+<svg class="sk-xsvg" width="1280" height="720" aria-hidden="true">${XDEFS}
+<rect width="1280" height="720" fill="#07050c"/><radialGradient id="skXhaze" cx=".25" cy="1" r=".8"><stop offset="0" stop-color="#3a1260" stop-opacity=".7"/><stop offset="1" stop-color="#07050c" stop-opacity="0"/></radialGradient><rect width="1280" height="720" fill="url(#skXhaze)"/>
+${xSnow(140, 0, 0, 1280, 720, 0.5, 3)}
+<rect y="640" width="1280" height="80" fill="#0b0814"/><line x1="0" y1="640" x2="1280" y2="640" stroke="#c86bff" stroke-width="2" opacity=".6" filter="url(#skXgl)"/>
+<rect x="${ax - 26}" y="${by}" width="52" height="46" fill="#2a1a10" stroke="#ffa53d" stroke-width="2" opacity=".8"/>
+<path d="M${ax} ${ay} L${ax + hw} ${by} L${ax - hw} ${by} Z" fill="#0d1a14" stroke="#34e08a" stroke-width="5" stroke-linejoin="round" filter="url(#skXgl2)"/>
+${boughs}${gar}${lights}${xStar(ax, ay - 8, 30, '#ffe2a8', '#ffa53d', '#ffa53d')}${flaskOrn(ax + 8, 400, 56, 24)}
+</svg>
+<div class="sk-xcap" data-f="xcap" style="left:40px;top:676px;width:520px;text-align:center;color:#a99bc4"></div>
+<div class="sk-xpos" style="left:620px;top:36px;width:620px">${xHead('neon', '#ffa53d', '#a99bc4')}</div>
+<div class="sk-xpos sk-art" style="left:620px;top:84px;width:250px;height:250px;box-shadow:0 0 0 2px #c86bff,0 0 24px rgba(200,107,255,.55)"><img data-art alt=""><span data-noart>NO ART</span></div>
+<div class="sk-xpos sk-xfmt" style="left:900px;top:84px;width:340px"><div class="sk-xk" style="color:#33e6ff">FORMAT</div><div class="sk-xbig" data-f="codec" style="color:#f4dcff;text-shadow:0 0 14px #c86bff"></div><div data-f="fmt1"></div><div data-f="fmt2"></div><div data-f="fmt3" style="color:#a99bc4"></div></div>
+<div class="sk-xpos sk-xinfo" style="left:620px;top:360px;width:620px">
+<div class="sk-xtitle" data-sizes="64,2 54,2 46,2 40,3" style="font-family:'Big Shoulders Display',sans-serif;font-weight:800;text-transform:uppercase;color:#f4dcff;text-shadow:0 0 3px #fff,0 0 12px #c86bff,0 0 24px #e535c8"></div>
+<div class="sk-xartist" data-f="artist" style="color:#f3eefe"></div><div class="sk-xalbum" data-f="album" style="color:#a99bc4"></div>
+<div class="sk-xbar" style="background:#241238;margin-top:16px"><i data-fill style="background:linear-gradient(90deg,#33e6ff,#e535c8);box-shadow:0 0 10px #33e6ff"></i></div>
+<div class="sk-xtimes" style="color:#a99bc4"><span data-f="pos"></span><span data-f="dur"></span></div>
+<div class="sk-xlamps">${xLamps(XT.neon)}</div>
+</div></div>`;
+  }
+
+  function xSpec() {
+    const cx = 290, top = 126, rh = 22;
+    let rows = '';
+    for (let i = 0; i < N; i++) { // the top branch is band 20 (treble), the bottom one band 1 (bass)
+      const band = N - 1 - i, base = 22 + i * 10.8, y = top + i * rh;
+      rows += `<rect x="${(cx - base).toFixed(1)}" y="${y}" width="${(base * 2).toFixed(1)}" height="${rh - 5}" rx="3" fill="#0b2016"/>` +
+        `<g class="sk-xbr" data-xbar="${band}" style="transform-origin:${cx}px ${y}px"><rect x="${(cx - base).toFixed(1)}" y="${y}" width="${(base * 2).toFixed(1)}" height="${rh - 5}" rx="3" fill="hsl(${140 - i * 1.5},70%,${38 + (N - i) * 0.6}%)"/><rect x="${(cx - base).toFixed(1)}" y="${y}" width="${(base * 2).toFixed(1)}" height="4" rx="2" fill="#bfffd6" opacity=".45"/></g>`;
+      if (i % 3 === 1) { const sx = (i % 2 ? 1 : -1) * base * 0.38; rows += `<circle cx="${(cx + sx).toFixed(1)}" cy="${y + (rh - 5) / 2}" r="5" fill="${['#ff4a5a', '#ffd25a', '#5ad2ff'][i % 3]}" stroke="#fff" stroke-opacity=".5"/>`; }
+    }
+    const yb = top + N * rh;
+    return `<div class="sk-board sk-xmas sk-xspec">
+<svg class="sk-xsvg" width="1280" height="720" aria-hidden="true">${XDEFS}
+<linearGradient id="skXmet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9edf2"/><stop offset=".5" stop-color="#b9c0ca"/><stop offset="1" stop-color="#d8dde4"/></linearGradient>
+<rect width="1280" height="720" fill="#14181f"/>${xSnow(90, 0, 0, 1280, 720, 0.35, 5)}
+<rect x="30" y="30" width="1220" height="660" rx="12" fill="url(#skXmet)" stroke="#6b7480" stroke-width="2"/>
+${rep(80, i => `<line x1="30" x2="1250" y1="${36 + i * 8}" y2="${36 + i * 8}" stroke="#fff" stroke-opacity=".12"/>`)}
+<rect x="56" y="70" width="468" height="596" rx="8" fill="#050a08" stroke="#3a4450" stroke-width="2"/>
+${rows}<rect x="${cx - 22}" y="${yb}" width="44" height="34" fill="#4a2c18"/>
+${xStar(cx, top - 20, 24, '#ffe27a', '', '#ffe27a')}${flaskOrn(cx + 4, top + N * rh * 0.52, 40, 16)}
+<rect x="548" y="70" width="676" height="300" rx="8" fill="#050a08" stroke="#3a4450" stroke-width="2"/>
+<rect x="548" y="390" width="676" height="276" rx="8" fill="#0a0d10" stroke="#3a4450" stroke-width="2"/>
+</svg>
+<div class="sk-xcap" data-f="xcap" style="left:56px;top:640px;width:468px;text-align:center;color:#5f8a70"></div>
+<div class="sk-xpos" style="left:56px;top:40px;width:1168px">${xHead('spec', '#2a313a', '#3a434d')}</div>
+<div class="sk-xpos sk-art" style="left:570px;top:92px;width:170px;height:170px"><img data-art alt=""><span data-noart>NO ART</span></div>
+<div class="sk-xpos sk-xread" style="left:764px;top:88px;width:440px">
+<div class="sk-time"><span data-f="glyph"></span><span class="sk-big" data-f="pos"></span></div>
+<div class="sk-dim" data-f="of"></div>
+<div class="sk-boxes" data-f="boxes"></div>
+</div>
+<div class="sk-xpos sk-xread" style="left:570px;top:280px;width:634px"><div class="sk-track"><span class="sk-t1" data-f="title"></span><span class="sk-t2" data-f="artistAlbum"></span></div></div>
+<div class="sk-xpos" style="left:570px;top:414px;width:634px">
+<div class="sk-xbar" style="background:#1a2228;height:8px"><i data-fill style="background:#5aff8a"></i></div>
+<div class="sk-xtimes" style="color:#7aa88a"><span data-f="pos"></span><span data-f="dur"></span></div>
+<div class="sk-xlamps">${xLamps(XT.spec)}</div>
+<div class="sk-xlamps" style="margin-top:10px">${pill('eq', 'EQ', XT.spec)}${pill('dsp', 'DSP', XT.spec)}${pill('mqa', 'MQA', XT.spec)}${pill('rg', 'RG', XT.spec)}</div>
+<div class="sk-xk" style="color:#6b7480;margin-top:16px">LEVEL</div>
+${['l', 'r'].map(sd => `<div class="sk-xlvl"><span>${sd.toUpperCase()}</span><div><i data-vu="${sd}"></i></div></div>`).join('')}
+</div></div>`;
+  }
+
+  function xFire() {
+    const tx = 250, ty = 150, th = 380, tw = 175;
+    let tree = '', orns = '';
+    for (let i = 0; i < 4; i++) { const y0 = ty + i * th * 0.22, y1 = y0 + th * 0.36, w = tw * (0.35 + i * 0.22); tree += `<path d="M${tx} ${y0.toFixed(1)} L${(tx + w).toFixed(1)} ${y1.toFixed(1)} L${(tx - w).toFixed(1)} ${y1.toFixed(1)} Z" fill="#1f5a32" stroke="#2f7a46" stroke-width="2"/>`; }
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const oc = ['#e0283a', '#f1c24a', '#e0283a', '#f4efe0'];
+    for (let i = 0; i < 16; i++) {
+      const t = 0.18 + rnd() * 0.78, y = ty + t * th * 0.95, w = tw * (0.3 + t * 0.95) * 0.8, x = tx + (rnd() * 2 - 1) * w;
+      orns += `<g class="sk-xl" data-xl="${Math.round(i * (N - 1) / 15)}" style="transform-origin:${x.toFixed(1)}px ${y.toFixed(1)}px"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="24" fill="${halo(oc[i % 4])}" opacity=".7"/></g><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${oc[i % 4]}" stroke="#fff" stroke-opacity=".25"/>`;
+    }
+    return `<div class="sk-board sk-xmas sk-xfire">
+<svg class="sk-xsvg" width="1280" height="720" aria-hidden="true">${XDEFS}
+<radialGradient id="skXfg" cx=".3" cy=".9" r=".9"><stop offset="0" stop-color="#ff8a2a" stop-opacity=".35"/><stop offset="1" stop-color="#1a0806" stop-opacity="0"/></radialGradient>
+<linearGradient id="skXface" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a1620"/><stop offset="1" stop-color="#4a0a12"/></linearGradient>
+<rect width="1280" height="720" fill="#120606"/><rect width="1280" height="720" fill="url(#skXfg)"/>
+<rect x="30" y="30" width="1220" height="660" rx="16" fill="url(#skXface)" stroke="#d6a84a" stroke-width="4"/>
+<rect x="42" y="42" width="1196" height="636" rx="12" fill="none" stroke="#f1c24a" stroke-opacity=".35"/>
+<rect x="60" y="84" width="380" height="580" rx="10" fill="#07130c" stroke="#d6a84a" stroke-width="3"/>
+${xSnow(60, 64, 88, 372, 572, 0.6, 9)}
+${tree}<rect x="${tx - 18}" y="${(ty + th * 0.94).toFixed(1)}" width="36" height="40" fill="#5a3418"/>${orns}
+${xStar(tx, ty - 10, 22, '#ffd27a', '', '#ffd27a')}${flaskOrn(tx - 6, ty + th * 0.56, 42, 14)}
+</svg>
+<div class="sk-xcap" data-f="xcap" style="left:60px;top:636px;width:380px;text-align:center;color:#d6a84a"></div>
+<div class="sk-xpos" style="left:60px;top:50px;width:1160px">${xHead('fire', '#f1c24a', '#f1c24acc')}</div>
+<div class="sk-xpos sk-art" style="left:472px;top:84px;width:180px;height:180px;box-shadow:0 0 0 3px #d6a84a"><img data-art alt=""><span data-noart>NO ART</span></div>
+<div class="sk-xpos sk-xinfo" style="left:680px;top:84px;width:540px;color:#f6ead0">
+<div class="sk-xk" style="color:#f1c24a">NOW PLAYING</div>
+<div class="sk-xtitle" data-sizes="46,2 40,2 34,2" style="font-family:'Playfair Display',serif;font-weight:700;color:#fff4dc;line-height:1.1"></div>
+<div class="sk-xartist" data-f="artist"></div><div class="sk-xalbum" data-f="album" style="color:#e8c9a0"></div>
+<div class="sk-xfmtl" data-f="fmtline" style="color:#f1c24a"></div><div class="sk-xfmtl" data-f="fmt3" style="color:#e8c9a0;margin-top:2px"></div>
+</div>
+<div class="sk-xpos" style="left:472px;top:336px;width:748px">
+<div class="sk-xtimes" style="color:#e8c9a0;margin:0 0 6px"><span data-f="pos"></span><span data-f="dur"></span></div>
+<div class="sk-xbar" style="background:#2a0a10;box-shadow:0 0 0 1px #d6a84a;height:8px"><i data-fill style="background:linear-gradient(90deg,#f1c24a,#ffe9a8)"></i></div>
+<div class="sk-xlamps" style="margin-top:16px">${xLamps(XT.fire)}</div>
+</div>
+<div class="sk-xpos sk-xvus" style="left:472px;top:450px;width:748px">${vuSvg('l')}${vuSvg('r')}</div>
+</div>`;
+  }
+
+  const GLOBE = { x: 330, y: 310, r: 230 };
+  function xGlobe() {
+    const { x: gx, y: gy, r: gr } = GLOBE;
+    let tree = '', lights = '';
+    for (let i = 0; i < 4; i++) { const y0 = gy - 150 + i * 52, y1 = y0 + 90, w = 40 + i * 34; tree += `<path d="M${gx} ${y0} L${gx + w} ${y1} L${gx - w} ${y1} Z" fill="#163f2a"/>`; }
+    const lc = ['#ffd25a', '#ff5a6a', '#5ad2ff', '#c86bff'];
+    for (let k = 0; k < N; k++) { const t = (k + 0.5) / N, y = gy - 120 + t * 200, w = (20 + t * 130) * 0.85; lights += xLight(gx + Math.sin(k * 2.1) * w, y, lc[k % 4], N - 1 - k, 9); }
+    let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const flakes = rep(120, () => { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * gr * 0.92; return `<circle cx="${(gx + Math.cos(a) * r).toFixed(1)}" cy="${(gy + Math.sin(a) * r).toFixed(1)}" r="${(rnd() * 2.4 + 0.8).toFixed(1)}" fill="#fff" opacity="${(rnd() * 0.6 + 0.3).toFixed(2)}"/>`; });
+    return `<div class="sk-board sk-xmas sk-xglobe">
+<svg class="sk-xsvg" width="1280" height="720" aria-hidden="true">${XDEFS}
+<linearGradient id="skXsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060a1c"/><stop offset="1" stop-color="#1b1446"/></linearGradient>
+<radialGradient id="skXglass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#2a3a7a" stop-opacity=".55"/><stop offset="1" stop-color="#0a0f2a" stop-opacity=".85"/></radialGradient>
+<clipPath id="skXgc"><circle cx="${gx}" cy="${gy}" r="${gr}"/></clipPath>
+<rect width="1280" height="720" fill="url(#skXsky)"/>${xSnow(120, 0, 0, 1280, 720, 0.45, 13)}
+<circle cx="${gx}" cy="${gy}" r="${gr + 30}" fill="#5ad2ff" opacity=".12" filter="url(#skXsoft)"/>
+<circle cx="${gx}" cy="${gy}" r="${gr}" fill="url(#skXglass)"/>
+<g clip-path="url(#skXgc)"><ellipse cx="${gx}" cy="${gy + 170}" rx="200" ry="60" fill="#e8f0ff"/>${tree}<rect x="${gx - 14}" y="${gy + 46}" width="28" height="22" fill="#4a2c18"/>${lights}<g data-xswirl>${flakes}</g></g>
+${xStar(gx, gy - 158, 18, '#ffe27a', '', '#ffe27a')}${flaskOrn(gx + 6, gy - 10, 36, 12)}
+<circle cx="${gx}" cy="${gy}" r="${gr}" fill="none" stroke="#bfe6ff" stroke-opacity=".55" stroke-width="3"/>
+<path d="M${gx - 150} ${gy - 150} A ${gr - 25} ${gr - 25} 0 0 1 ${gx - 30} ${gy - gr + 28}" stroke="#fff" stroke-opacity=".35" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M${gx - 190} ${gy + gr - 40} L${gx + 190} ${gy + gr - 40} L${gx + 225} ${gy + gr + 70} L${gx - 225} ${gy + gr + 70} Z" fill="#3a1a5a" stroke="#c86bff" stroke-width="2"/>
+<rect x="${gx - 170}" y="${gy + gr - 8}" width="340" height="44" rx="4" fill="#0a0612" stroke="#7b2ff0"/>
+</svg>
+<div class="sk-xpos sk-xbase" data-f="rateNow" style="left:${gx - 170}px;top:${gy + gr - 8}px;width:340px"></div>
+<div class="sk-xcap" data-f="xcap" style="left:${gx - 225}px;top:${gy + gr + 46}px;width:450px;text-align:center;color:#a99bc4"></div>
+<div class="sk-xpos" style="left:640px;top:44px;width:600px">${xHead('globe', '#5ad2ff', '#a9b4d8')}</div>
+<div class="sk-xpos sk-art" style="left:640px;top:92px;width:230px;height:230px;box-shadow:0 0 0 2px rgba(191,230,255,.5)"><img data-art alt=""><span data-noart>NO ART</span></div>
+<div class="sk-xpos sk-xfmt" style="left:896px;top:92px;width:344px;color:#dfe8ff"><div class="sk-xk" style="color:#5ad2ff">FORMAT</div><div class="sk-xbig" data-f="codec" style="color:#f3f6ff;text-shadow:0 0 14px #5ad2ff"></div><div data-f="fmt1"></div><div data-f="fmt2"></div><div data-f="fmt3" style="color:#a9b4d8"></div></div>
+<div class="sk-xpos sk-xinfo" style="left:640px;top:346px;width:600px">
+<div class="sk-xtitle" data-sizes="58,2 50,2 42,2 36,3" style="font-family:'Big Shoulders Display',sans-serif;font-weight:800;color:#f3f6ff;text-shadow:0 0 14px #5ad2ff"></div>
+<div class="sk-xartist" data-f="artist" style="color:#dfe8ff"></div><div class="sk-xalbum" data-f="album" style="color:#a9b4d8"></div>
+<div class="sk-xbar" style="background:#1b2350;margin-top:16px"><i data-fill style="background:linear-gradient(90deg,#5ad2ff,#c86bff)"></i></div>
+<div class="sk-xtimes" style="color:#a9b4d8"><span data-f="pos"></span><span data-f="dur"></span></div>
+<div class="sk-xlamps">${xLamps(XT.globe)}</div>
+</div></div>`;
+  }
+  const XBUILD = { neon: xNeon, spec: xSpec, fire: xFire, globe: xGlobe };
+
+  const BUILD = { chrome: () => classic('chrome'), neon: () => classic('neon'), gold, sprawl, xmas: sub => XBUILD[sub]() };
 
   // ---------- state ----------
-  let key = 'standard', root = null, refs = null, artSrc = null, scale = 0, lastMin = -1;
+  let key = 'standard', sub = '', root = null, refs = null, artSrc = null, scale = 0, lastMin = -1;
   const SEEN_KEY = 't8hud-skinSources';
   let seen = []; try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]').filter(x => typeof x === 'string').slice(-5); } catch (e) { seen = []; }
 
@@ -189,6 +392,7 @@
       sliders: q('[data-sliders] > div > b'),
       towers: q('[data-towers] > div').map(d => ({ body: d.firstElementChild, cap: d.children[1] })),
       needles: q('[data-needle]'), vu: q('[data-vu]'), rate: q('[data-rate]')[0] || null,
+      xl: q('[data-xl]'), xbar: q('[data-xbar]'), xstar: q('[data-xstar]'), xswirl: q('[data-xswirl]')[0] || null, swirl: 0, tPrev: 0,
       txt: {}, html: {}, last: {},
     };
   }
@@ -203,9 +407,10 @@
 
   function use(next, cfg) {
     next = SKINS[next] ? next : 'standard';
+    const tree = next === 'xmas' ? (XTREES[cfg && cfg.display && cfg.display.xmasTree] ? cfg.display.xmasTree : 'neon') : '';
     const st = $('stage');
-    if (next === key && (next === 'standard' || root)) return;
-    key = next;
+    if (next === key && tree === sub && (next === 'standard' || root)) return;
+    key = next; sub = tree;
     if (root) { root.remove(); root = null; refs = null; }
     st.classList.toggle('skinned', key !== 'standard');
     st.dataset.skin = key;
@@ -214,22 +419,26 @@
     root = document.createElement('div');
     root.className = 'skin';
     root.id = 'skin';
-    root.innerHTML = BUILD[key]();
+    root.innerHTML = BUILD[key](sub);
     st.insertBefore(root, $('idle'));
     artSrc = null; scale = 0; lastMin = -1;
     collect(); fit();
   }
 
   // ZRL Sprawl's neon title: as big as it can be in up to two lines (three once it is small), then cut with …
+  // (Christmas titles do the same with their own sizes, from data-sizes "px,lines px,lines ...")
   function fitTitle(title) {
-    const el = root.querySelector('.sk-ztitle');
+    const el = root.querySelector('.sk-ztitle, .sk-xtitle');
     if (!el || el.dataset.fit === title) return;
     el.dataset.fit = title;
-    const fits = (px, lines) => { el.style.fontSize = px + 'px'; return el.scrollHeight < px * (lines + 0.5); };
+    const steps = el.dataset.sizes ? el.dataset.sizes.split(' ').map(x => x.split(',').map(Number)) : [[64, 2], [54, 2], [46, 3], [40, 3]];
+    const lh = parseFloat(getComputedStyle(el).lineHeight) / parseFloat(getComputedStyle(el).fontSize) || 1;
+    const fits = (px, lines) => { el.style.fontSize = px + 'px'; return el.scrollHeight < px * lh * (lines + 0.5); };
     el.textContent = title;
-    for (const [px, lines] of [[64, 2], [54, 2], [46, 3], [40, 3]]) if (fits(px, lines)) return;
+    for (const [px, lines] of steps) if (fits(px, lines)) return;
+    const [lpx, llines] = steps[steps.length - 1];
     let n = title.length;
-    while (n > 1 && !fits(40, 3)) { n--; el.textContent = title.slice(0, n).trimEnd() + '…'; }
+    while (n > 1 && !fits(lpx, llines)) { n--; el.textContent = title.slice(0, n).trimEnd() + '…'; }
   }
 
   // ---------- what each skin shows (all from the normalized T8 state and your setup) ----------
@@ -278,6 +487,7 @@
       refs.rate.style.transform = `rotate(${rateAngle(hz).toFixed(1)}deg)`;
       setText('rateNow', hz ? (f.family === 'dsd' ? (f.codecLabel || 'DSD') + ' · ' : '') + rateTxt(hz) : '—');
     }
+    if (!refs.rate && refs.f.rateNow) { const hz = S.track && S.state !== 'idle' ? f.rateHz : 0; setText('rateNow', hz ? [codec, rateTxt(hz)].join(' · ') : '—'); }
     if (refs.f.inLeds) {
       const list = [...new Set([...seen, ...Object.keys(srcs), label].filter(Boolean))];
       while (list.length > 5) list.splice(list.findIndex(x => x !== label), 1);
@@ -346,14 +556,28 @@
     const L = ok ? R.l : 0, Rr = ok ? R.r : 0;
     for (const n of refs.needles) n.style.transform = `rotate(${(-50 + 100 * Math.max(0, Math.min(1, n.dataset.needle === 'l' ? (ok ? R.nl : 0) : (ok ? R.nr : 0)))).toFixed(1)}deg)`;
     for (const t of refs.vu) t.style.width = (Math.max(0, Math.min(1, t.dataset.vu === 'l' ? L : Rr)) * 100).toFixed(1) + '%';
+    if (key === 'xmas') xframe(lv, ok ? Math.max(0, Math.min(1, Math.max(L, Rr))) : 0, why);
+  }
+  // Christmas: lights and baubles brighten with their band, the branches of the Spectrum Tree grow with theirs,
+  // the star glows with the peak level and the globe's snow swirls with it (and settles when the music stops)
+  function xframe(lv, lvl, why) {
+    setText('xcap', why || XCAP[sub]);
+    for (const g of refs.xl) { const v = lv(+g.dataset.xl); g.style.opacity = (0.22 + 0.78 * v).toFixed(2); g.style.transform = `scale(${(0.45 + 0.75 * v).toFixed(3)})`; }
+    for (const g of refs.xbar) g.style.transform = `scaleX(${(0.55 + 0.45 * lv(+g.dataset.xbar)).toFixed(3)})`;
+    for (const c of refs.xstar) { c.style.opacity = (0.12 + 0.6 * lvl).toFixed(2); }
+    if (refs.xswirl) {
+      const now = performance.now(), dt = refs.tPrev ? Math.min(0.1, (now - refs.tPrev) / 1000) : 0;
+      refs.tPrev = now; refs.swirl = (refs.swirl + dt * 70 * lvl) % 360;
+      refs.xswirl.setAttribute('transform', `rotate(${refs.swirl.toFixed(2)} ${GLOBE.x} ${GLOBE.y})`);
+    }
   }
 
   // a late web font changes the title's size: fit it again once fonts have loaded
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => {
-    const el = root && root.querySelector('.sk-ztitle');
+    const el = root && root.querySelector('.sk-ztitle, .sk-xtitle');
     if (el && el.dataset.fit != null) { const t = el.dataset.fit; el.dataset.fit = '\u0000'; fitTitle(t); }
   });
 
-  window.T8Skin = { SKINS, use, render, frame, fit, active: () => key !== 'standard', key: () => key };
+  window.T8Skin = { SKINS, XTREES, use, render, frame, fit, active: () => key !== 'standard', key: () => key };
   addEventListener('resize', fit);
 })();
