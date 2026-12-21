@@ -146,28 +146,36 @@
       }
     }
   }
-  // TV app: the remote menu (Settings · Skin · Lyrics · Meters · About · Exit) and the About card. MainActivity sends every
+  // TV app: the remote menu (Settings · Skin · Tree · Lyrics · Meters · About · Exit) and the About card. MainActivity sends every
   // remote key on the HUD to t8Key(); it answers 'settings' or 'exit' when the app must act, else ''.
   const LOGO = '<svg viewBox="-150 -185 300 325" aria-hidden="true"><defs><linearGradient id="abq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e535c8"/><stop offset="1" stop-color="#7b2ff0"/></linearGradient></defs><path d="M-40 -60 V-160 Q-40 -172 -28 -172 H28 Q40 -172 40 -160 V-60 L130 95 Q145 125 110 125 H-110 Q-145 125 -130 95 Z" fill="none" stroke="#c86bff" stroke-width="18" stroke-linejoin="round"/><path d="M-66 -10 Q-50 -34 -33 -10 T0 -10 T33 -10 T66 -10 L118 90 Q126 108 104 108 H-104 Q-126 108 -118 90 Z" fill="url(#abq)"/><text x="0" y="96" text-anchor="middle" font-family="Big Shoulders Display, Arial Narrow, sans-serif" font-weight="800" font-size="170" fill="#f3eefe">Z</text></svg>';
-  const ALL_ITEMS = [['settings', 'Settings'], ['skin', 'Skin'], ['lyrics', 'Lyrics'], ['meters', 'Meters'], ['about', 'About'], ['exit', 'Exit']];
+  const ALL_ITEMS = [['settings', 'Settings'], ['skin', 'Skin'], ['tree', 'Tree'], ['lyrics', 'Lyrics'], ['meters', 'Meters'], ['about', 'About'], ['exit', 'Exit']];
   // The menu only offers what the screen on show can use. A skin draws its own meters and has no lyrics,
   // so with a skin on, Lyrics and Meters (the Standard screen's lyrics and meter strip) are simply not there.
+  // Tree (the Christmas skin's tree style) is only there while Christmas is on.
   let ITEMS = ALL_ITEMS;
-  function menuItems() { const cur = ITEMS[sel] && ITEMS[sel][0]; ITEMS = skinAt > 0 ? ALL_ITEMS.filter(x => x[0] !== 'lyrics' && x[0] !== 'meters') : ALL_ITEMS; const i = ITEMS.findIndex(x => x[0] === cur); sel = i >= 0 ? i : 0; }
+  function menuItems() { const cur = ITEMS[sel] && ITEMS[sel][0]; ITEMS = ALL_ITEMS.filter(x => (skinAt > 0 ? x[0] !== 'lyrics' && x[0] !== 'meters' : true) && (x[0] !== 'tree' || SKINS[skinAt][0] === 'xmas')); const i = ITEMS.findIndex(x => x[0] === cur); sel = i >= 0 ? i : 0; }
   // Lyrics on the remote: OK flips them on or off right there (the same switch as "Show lyrics" in setup)
   let lyricsOn = false;
   // Meters on the remote: OK steps through the styles (the same choice as "Meter style" in setup)
   const METERS = [['off', 'off'], ['tubes', 'Neon Tubes'], ['needles', 'Lab Needles'], ['skyline', 'Sprawl Skyline'], ['tape', 'Tape Counter']];
   let meterAt = 0;
   // Skin on the remote: OK steps through the skins (the same choice as "Skin" in setup)
-  const SKINS = [['standard', 'Standard'], ['chrome', 'Chrome Classic'], ['gold', 'Gold Deck'], ['neon', 'Neon Classic'], ['sprawl', 'ZRL Sprawl']];
+  const SKINS = [['standard', 'Standard'], ['xmas', 'Christmas'], ['chrome', 'Chrome Classic'], ['gold', 'Gold Deck'], ['neon', 'Neon Classic'], ['sprawl', 'ZRL Sprawl']];
   let skinAt = 0;
+  // Tree on the remote: OK steps through the Christmas tree styles (the same choice as "Tree style" in setup)
+  const TREES = [['neon', 'Neon Pine'], ['spec', 'Spectrum Tree'], ['fire', 'Fireside'], ['globe', 'Snow Globe']];
+  let treeAt = 0;
+  async function stepTree() {
+    treeAt = (treeAt + 1) % TREES.length; drawMenu();
+    try { await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ display: { xmasTree: TREES[treeAt][0] } }) }); cfgNow = true; } catch (e) { /* the menu shows the truth on the next open */ }
+  }
   async function stepSkin() {
     skinAt = (skinAt + 1) % SKINS.length; drawMenu();
     try { await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ display: { skin: SKINS[skinAt][0] } }) }); cfgNow = true; } catch (e) { /* the menu shows the truth on the next open */ }
   }
   async function readLyricsSwitch() {
-    try { const d = (await getJSON('/api/config')).display || {}; lyricsOn = d.showLyrics === true; meterAt = Math.max(0, METERS.findIndex(x => x[0] === d.meters)); skinAt = Math.max(0, SKINS.findIndex(x => x[0] === d.skin)); } catch (e) { /* keep the last answer */ }
+    try { const d = (await getJSON('/api/config')).display || {}; lyricsOn = d.showLyrics === true; meterAt = Math.max(0, METERS.findIndex(x => x[0] === d.meters)); skinAt = Math.max(0, SKINS.findIndex(x => x[0] === d.skin)); treeAt = Math.max(0, TREES.findIndex(x => x[0] === d.xmasTree)); } catch (e) { /* keep the last answer */ }
     if (menuEl) drawMenu();
   }
   async function stepMeters() {
@@ -209,7 +217,7 @@
 
   function drawMenu() {
     menuItems();
-    menuEl.innerHTML = ITEMS.map((it, i) => '<b class="' + (i === sel ? 'sel' : '') + '">' + it[1] + (it[0] === 'lyrics' ? ' <i class="' + (lyricsOn ? 'on' : '') + '">' + (lyricsOn ? 'on' : 'off') + '</i>' : it[0] === 'meters' ? ' <i class="' + (meterAt ? 'on' : '') + '">' + METERS[meterAt][1] + '</i>' : it[0] === 'skin' ? ' <i class="' + (skinAt ? 'on' : '') + '">' + SKINS[skinAt][1] + '</i>' : '') + '</b>').join('');
+    menuEl.innerHTML = ITEMS.map((it, i) => '<b class="' + (i === sel ? 'sel' : '') + '">' + it[1] + (it[0] === 'lyrics' ? ' <i class="' + (lyricsOn ? 'on' : '') + '">' + (lyricsOn ? 'on' : 'off') + '</i>' : it[0] === 'meters' ? ' <i class="' + (meterAt ? 'on' : '') + '">' + METERS[meterAt][1] + '</i>' : it[0] === 'skin' ? ' <i class="' + (skinAt ? 'on' : '') + '">' + SKINS[skinAt][1] + '</i>' : it[0] === 'tree' ? ' <i class="on">' + TREES[treeAt][1] + '</i>' : '') + '</b>').join('');
   }
   function bump() { clearTimeout(menuTimer); menuTimer = setTimeout(hideMenu, MENU_MS); }
   function showMenu() {
@@ -265,6 +273,7 @@
       if (act === 'lyrics') { flipLyrics(); return ''; } // stays open, so you see it switch
       if (act === 'meters') { stepMeters(); return ''; }
       if (act === 'skin') { stepSkin(); return ''; }
+      if (act === 'tree') { stepTree(); return ''; }
       hideMenu();
       if (act === 'about') { showAbout(); return ''; }
       return act;

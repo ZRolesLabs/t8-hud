@@ -134,3 +134,37 @@
 .sk-tube div { position: relative; width: 400px; height: 12px; border-radius: 6px; background: #2c1846; overflow: hidden; }
 .sk-tube i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 6px; }
 .sk-zfoot { position: absolute; left: 56px; bottom: 28px; width: 440px; font: 500 12px/1.7 'JetBrains Mono', monospace; letter-spacing: 3px; color: #a99bc4; }
+
+/* ---------- Christmas (one skin, four tree styles) ---------- */
+.sk-xmas { color: #f3eefe; }
+.sk-xsvg { position: absolute; left: 0; top: 0; }
+.sk-xmas .sk-xl, .sk-xmas .sk-xbr { transform-box: view-box; }
+.sk-xmas .sk-xl { opacity: .22; transform: scale(.45); }
+.sk-xmas .sk-xstar { opacity: .12; }
+.sk-xpos { position: absolute; }
+.sk-xhead { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; font: 600 13px 'JetBrains Mono', monospace; letter-spacing: 3px; white-space: nowrap; }
+.sk-xhead .sk-where { letter-spacing: 2px; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sk-xcap { position: absolute; font: 500 11px 'JetBrains Mono', monospace; letter-spacing: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sk-xk { font: 600 13px 'JetBrains Mono', monospace; letter-spacing: 3px; }
+.sk-xfmt { display: flex; flex-direction: column; gap: 6px; font: 500 16px 'JetBrains Mono', monospace; color: #d9cff0; }
+.sk-xfmt > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sk-xbig { font: 800 56px/1 'Big Shoulders Display', sans-serif; }
+.sk-xinfo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sk-xtitle { line-height: 1; overflow-wrap: anywhere; padding: 2px 0; }
+.sk-xartist { font: 600 24px 'Archivo', sans-serif; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sk-xalbum { font: 400 20px 'Archivo', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sk-xfmtl { font: 500 15px 'JetBrains Mono', monospace; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sk-xbar { position: relative; height: 6px; border-radius: 4px; }
+.sk-xbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 4px; }
+.sk-xtimes { display: flex; justify-content: space-between; margin-top: 6px; font: 600 14px 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+.sk-xlamps { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.sk-xlamps .sk-lamp { padding: 7px 12px; font-size: 14px; }
+.sk-xread { --ink: #5aff8a; --dim: #3a8a5a; --glow: #2a8; color: var(--ink); font-family: 'JetBrains Mono', monospace; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sk-xread .sk-t1 { font-family: 'Archivo', sans-serif; color: #cfffe0; font-size: 24px; }
+.sk-xlvl { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.sk-xlvl span { width: 14px; font: 600 13px 'JetBrains Mono', monospace; color: #9aa4b0; }
+.sk-xlvl div { position: relative; flex: 1; height: 14px; border-radius: 2px; background: #1a2228; overflow: hidden; }
+.sk-xlvl i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: repeating-linear-gradient(90deg, #5aff8a 0 10px, transparent 10px 13px); }
+.sk-xvus { display: flex; justify-content: center; gap: 60px; }
+.sk-xvus .sk-vulab { color: #f1c24a; }
+.sk-xbase { height: 44px; display: grid; place-items: center; font: 600 18px 'JetBrains Mono', monospace; letter-spacing: 2px; color: #ffa53d; white-space: nowrap; overflow: hidden; }

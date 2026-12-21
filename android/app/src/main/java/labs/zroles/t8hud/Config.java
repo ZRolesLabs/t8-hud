@@ -177,7 +177,8 @@ final class Config {
             pick(d, o, "beadSize", "medium", "small", "large");
             pick(d, o, "beadSpeed", "normal", "slow", "fast");
             pick(d, o, "meters", "off", "tubes", "needles", "skyline", "tape");
-            pick(d, o, "skin", "standard", "chrome", "gold", "neon", "sprawl");
+            pick(d, o, "skin", "standard", "xmas", "chrome", "gold", "neon", "sprawl");
+            pick(d, o, "xmasTree", "neon", "spec", "fire", "globe");
             out.put("display", o);
         }
         return out;

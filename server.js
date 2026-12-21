@@ -179,7 +179,8 @@ function cleanSettings(b) {
     pick('beadSize', ['medium', 'small', 'large']);
     pick('beadSpeed', ['normal', 'slow', 'fast']);
     pick('meters', ['off', 'tubes', 'needles', 'skyline', 'tape']);
-    pick('skin', ['standard', 'chrome', 'gold', 'neon', 'sprawl']);
+    pick('skin', ['standard', 'xmas', 'chrome', 'gold', 'neon', 'sprawl']);
+    pick('xmasTree', ['neon', 'spec', 'fire', 'globe']);
   }
   return out;
 }

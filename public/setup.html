@@ -127,8 +127,13 @@ details.extras[open] > summary { margin-bottom: 14px; }
   <section>
     <h2>Look</h2>
     <h3 class="sub" style="margin-top:4px">Skin</h3>
-    <p class="hint">Standard is the screen you know. The other four are retro player looks. Their spectrum, level meters, needles and slider knobs all move with the T8's own readings, so those need Eversolo firmware 1.6.40 or later (see Live meters). Each skin has its own colours and its meters built in, so the colour, font, Live meters and Lyrics settings below are for the Standard screen.</p>
+    <p class="hint">Standard is the screen you know. The others are player looks: Christmas, with four tree styles, and four retro decks. Their spectrum, level meters, needles, slider knobs and tree lights all move with the T8's own readings, so those need Eversolo firmware 1.6.40 or later (see Live meters). Each skin has its own colours and its meters built in, so the colour, font, Live meters and Lyrics settings below are for the Standard screen.</p>
     <div class="pal" id="skinPick"></div>
+    <div id="treeRow" hidden>
+      <h3 class="sub">Tree style</h3>
+      <p class="hint">Neon Pine, Spectrum Tree, Fireside or Snow Globe. Every one has the purple ZRL bauble, and its lights, branches, star and snow move with the T8's spectrum and level.</p>
+      <div class="pal" id="treePick"></div>
+    </div>
     <h3 class="sub">Colours</h3>
     <div class="pal" id="pal"></div>
     <div id="customRow" class="two" style="margin-top:14px" hidden>
@@ -216,8 +221,10 @@ const PAL = { cyber: ['Cyberpunk', '#c86bff'], amber: ['Studio amber', '#f2a541'
 const FONTS = { classic: ['Classic', '"Big Shoulders Display", sans-serif', 800], modern: ['Modern', 'Outfit, sans-serif', 700], serif: ['Serif', '"Playfair Display", serif', 700], terminal: ['Terminal', '"JetBrains Mono", monospace', 600] };
 const SIZES = { standard: 'Standard', large: 'Large', xlarge: 'Extra large' };
 // skins (the HUD's skins.js draws them): name and a swatch of each one's main colours
-const SKINS = { standard: ['Standard', 'linear-gradient(135deg,#0c0714,#c86bff)'], chrome: ['Chrome Classic', 'linear-gradient(135deg,#f4f7fb,#7d889a 50%,#050806 51%,#7dff8f)'], gold: ['Gold Deck', 'linear-gradient(135deg,#ecd8a8,#b08e55 50%,#0b0f0c 51%,#9fe6b0)'], neon: ['Neon Classic', 'linear-gradient(135deg,#1a1424,#c86bff 50%,#0a0712 51%,#33e6ff)'], sprawl: ['ZRL Sprawl', 'linear-gradient(135deg,#241238,#e535c8 50%,#07050c 51%,#ffa53d)'] };
-let skin = 'standard';
+const SKINS = { standard: ['Standard', 'linear-gradient(135deg,#0c0714,#c86bff)'], xmas: ['Christmas', 'linear-gradient(135deg,#1f5a32,#34e08a 50%,#5a1fa8 51%,#e0283a)'], chrome: ['Chrome Classic', 'linear-gradient(135deg,#f4f7fb,#7d889a 50%,#050806 51%,#7dff8f)'], gold: ['Gold Deck', 'linear-gradient(135deg,#ecd8a8,#b08e55 50%,#0b0f0c 51%,#9fe6b0)'], neon: ['Neon Classic', 'linear-gradient(135deg,#1a1424,#c86bff 50%,#0a0712 51%,#33e6ff)'], sprawl: ['ZRL Sprawl', 'linear-gradient(135deg,#241238,#e535c8 50%,#07050c 51%,#ffa53d)'] };
+let skin = 'standard', xmasTree = 'neon';
+// Christmas tree styles (skins.js XTREES)
+const TREES = { neon: 'Neon Pine', spec: 'Spectrum Tree', fire: 'Fireside', globe: 'Snow Globe' };
 let st = null, palette = 'cyber', font = 'classic', textSize = 'standard', sources = {};
 
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -265,6 +272,7 @@ async function load() {
   palette = st.display.palette || 'cyber';
   font = st.display.font in FONTS ? st.display.font : 'classic';
   skin = st.display.skin in SKINS ? st.display.skin : 'standard';
+  xmasTree = st.display.xmasTree in TREES ? st.display.xmasTree : 'neon';
   textSize = st.display.textSize in SIZES ? st.display.textSize : 'standard';
   sources = { ...(st.sources || {}) };
   for (const k of st.seenSources || []) if (!sources[k]) sources[k] = { name: '', note: '' };
@@ -374,6 +382,16 @@ function renderSkins() {
     b.onclick = () => { skin = k; renderSkins(); };
     $('skinPick').appendChild(b);
   }
+  // the Christmas skin's tree style: only there while Christmas is picked
+  $('treeRow').hidden = skin !== 'xmas';
+  $('treePick').innerHTML = '';
+  for (const [k, name] of Object.entries(TREES)) {
+    const b = document.createElement('button');
+    b.setAttribute('aria-pressed', k === xmasTree);
+    b.textContent = name;
+    b.onclick = () => { xmasTree = k; renderSkins(); };
+    $('treePick').appendChild(b);
+  }
 }
 
 function renderType() {
@@ -454,12 +472,12 @@ $('find').onclick = async () => {
 };
 
 function formDisplay() {
-  return { skin, palette, font, textSize, eqLabel: $('eqLabel').value.trim(), eqNote: $('eqNote').value.trim(), showEq: $('eqOn').checked, showClock: $('clockOn').checked, screensaverWhenIdle: $('ssOn').checked, showFlask: $('flaskOn').checked, showLyrics: $('lyOn').checked, lyricsOnline: $('lyOnline').checked, lyricsOffsetMs: Number($('lyOffset').value) || 0, customColor: $('custom').value, nightAfterIdleMinutes: Number($('night').value) || 0, showStats: $('stats').checked, showChain: $('chainOn').checked, showDac: $('dacOn').checked, animatePath: $('animOn').checked, beadShape: $('bShape').value, beadColor: $('bColor').value, beadSize: $('bSize').value, beadSpeed: $('bSpeed').value, meters: $('meters').value };
+  return { skin, xmasTree, palette, font, textSize, eqLabel: $('eqLabel').value.trim(), eqNote: $('eqNote').value.trim(), showEq: $('eqOn').checked, showClock: $('clockOn').checked, screensaverWhenIdle: $('ssOn').checked, showFlask: $('flaskOn').checked, showLyrics: $('lyOn').checked, lyricsOnline: $('lyOnline').checked, lyricsOffsetMs: Number($('lyOffset').value) || 0, customColor: $('custom').value, nightAfterIdleMinutes: Number($('night').value) || 0, showStats: $('stats').checked, showChain: $('chainOn').checked, showDac: $('dacOn').checked, animatePath: $('animOn').checked, beadShape: $('bShape').value, beadColor: $('bColor').value, beadSize: $('bSize').value, beadSpeed: $('bSpeed').value, meters: $('meters').value };
 }
 // Preview: the HUD with a sample track, drawn with what's on this page right now (saved or not)
 $('previewBtn').onclick = () => {
   const d = formDisplay();
-  const pick = { skin: d.skin, palette: d.palette, font: d.font, textSize: d.textSize, customColor: d.customColor, showClock: d.showClock, showFlask: d.showFlask, showLyrics: d.showLyrics, lyricsOffsetMs: d.lyricsOffsetMs, showEq: d.showEq, eqLabel: d.eqLabel, eqNote: d.eqNote };
+  const pick = { skin: d.skin, xmasTree: d.xmasTree, palette: d.palette, font: d.font, textSize: d.textSize, customColor: d.customColor, showClock: d.showClock, showFlask: d.showFlask, showLyrics: d.showLyrics, lyricsOffsetMs: d.lyricsOffsetMs, showEq: d.showEq, eqLabel: d.eqLabel, eqNote: d.eqNote };
   window.open('/?preview=' + encodeURIComponent(JSON.stringify(pick)), 't8hud-preview');
 };
 $('liveBtn').onclick = () => { if (!$('liveBtn').disabled) window.open('/', 't8hud-live'); };
