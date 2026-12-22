@@ -15,7 +15,7 @@ It comes two ways:
 
 Both show the same screen: cover art, track info, telemetry, a clock and (if you switch them on) lyrics. More is on the way (see **Coming later**).
 
-**Everything on screen is real.** It's either reported by the T8 or typed in by you. There are no fake level meters or invented specs.
+**Everything on screen is real.** It comes from your T8 (or, for lyrics, from LRCLIB if you switch that on), or it's a label you set yourself, like a source name or your EQ's name. There are no fake level meters or invented specs.
 
 ZRolesLabs is NOT affiliated with Eversolo. App reads the same local HTTP API the Eversolo Control app uses (port 9529) and never sends a command to your player. During a DLNA cast it also asks the T8's own DLNA renderer what format the track arrived in (a read-only status query; see **[What the T8 reports](#what-the-t8-does-and-doesnt-tell-us)**).
 
