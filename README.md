@@ -13,7 +13,7 @@ It comes two ways:
 - **Google TV app:** install it on your Google TV or Android TV and you're done. It talks to the T8 directly, so there's no computer to leave running. See **[Google TV app](#google-tv-app)**.
 - **Browser version:** a tiny server on an always-on computer (Windows, Mac, Linux or a Raspberry Pi), and any web browser shows the HUD: a TV, tablet, phone or laptop. See **[Quick start](#quick-start)**.
 
-Both show the same screen: cover art, track info, telemetry, a clock and (if you switch them on) lyrics. More is on the way (see **Coming later**).
+Both show the same screen: cover art, track info, telemetry and a clock, plus lyrics, live meters and skins if you switch them on.
 
 **Everything on screen is real.** It comes from your T8 (or, for lyrics, from LRCLIB if you switch that on), or it's a label you set yourself, like a source name or your EQ's name. There are no fake level meters or invented specs.
 
@@ -442,11 +442,6 @@ The HUD reads the same local API that the Eversolo Control app uses, so it shoul
 Finding the player: the **Find my T8** button and the automatic search look for any player that answers on that API, whatever the model, so "T8" in the name is just the name. If yours isn't found, type its address by hand on the setup page (the player shows it in its network settings).
 
 Got a model other than the T8? Please help: play something, open the raw-data page and attach the text to an issue with your model and firmware version. That's usually all it takes to add proper support. The raw-data page is `http://<computer-IP>:8080/api/raw` for the browser version, or for the Google TV app, the address shown on its setup page with `/api/raw` on the end (e.g. `http://192.168.1.20:8080/api/raw`).
-
-## Coming later
-
-- Signal chain: your DAC, amp and speakers drawn as a live path (already built, being polished)
-- A DAC window for settings your DAC can't report itself, and local listening stats
 
 ## Bugs, questions and ideas
 
