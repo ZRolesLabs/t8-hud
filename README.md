@@ -429,7 +429,7 @@ From `getState` (firmware v1.6.15): track, artist, album, container, codec, samp
 - **DLNA casts** (`playType` 7, "DLNA"): the track is in `everSoloPlayAudioInfo` like a Connect source, but `getState` only says `PCM` with bitrate 0. The T8's DLNA renderer (UPnP, port 1848 on firmware v1.6.15, found by SSDP otherwise) still holds what the sender handed over: AVTransport `GetPositionInfo` returns the track's DIDL-Lite, whose `<res>` gives the MIME type, bitrate, size and duration. The HUD asks it about every 10 seconds while a DLNA cast plays, uses only the `<res>` the T8 is actually playing, and says so when the sender marked it as converted (`DLNA.ORG_CI=1`).
 - `/api/raw` on the HUD shows the T8's last answer exactly as sent, and `/api/dlna` the DLNA renderer's last answer during a cast.
 
-It does **not** expose audio levels or which drive a file is on, so the HUD doesn't pretend to show them.
+It does **not** say which drive a file is on, and before firmware 1.6.40 it sends no audio levels at all, so the HUD doesn't pretend to show them.
 
 ## Other Eversolo players
 
@@ -447,7 +447,6 @@ Got a model other than the T8? Please help: play something, open the raw-data pa
 
 - Signal chain: your DAC, amp and speakers drawn as a live path (already built, being polished)
 - A DAC window for settings your DAC can't report itself, and local listening stats
-- Real level meters, if a clean way to get the audio turns up. A spare-output tap won't do it: the T8 plays through the one output port you select (USB, IIS or COAX/OPT/AES), so with IIS to your DAC, nothing else carries the music.
 
 ## Bugs, questions and ideas
 
